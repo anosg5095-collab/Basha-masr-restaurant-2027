@@ -1,70 +1,26 @@
-const CACHE_NAME = 'basha-misr-live-v1';
-const STATIC_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './images/logoso.png',
-  './images/default.jpg'
-];
+const CACHE_NAME = 'hamza-v20'; // قم بتغيير الرقم في كل مرة ترفع فيها تحديثاً كبيراً
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch(() => {});
-    })
-  );
+    self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
-  );
+    event.waitUntil(
+        caches.keys().then((cacheNames) => {
+            return Promise.all(
+                cacheNames.map((cache) => {
+                    return caches.delete(cache);
+                })
+            );
+        })
+    );
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-
-  // عدم التدخل في طلبات Firebase أو Google Sheets CSV حتى تكون حية 100%
-  if (
-    url.hostname.includes('firebaseio.com') ||
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('docs.google.com')
-  ) {
-    return;
-  }
-
-  // لأي صفحة أو ملف HTML أو كود: حاول دائماً جلب الأحدث من الشبكة أولاً
-  if (req.mode === 'navigate' || req.destination === 'document' || url.pathname.endsWith('.html')) {
+    // نجعل الطلب يمر مباشرة للشبكة بدون الرجوع للـ Cache للملفات الأساسية
     event.respondWith(
-      fetch(new Request(req, { cache: 'no-store' }))
-        .then((networkRes) => {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          return networkRes;
+        fetch(event.request).catch(() => {
+            return caches.match(event.request);
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
     );
-    return;
-  }
-
-  // للصور والملفات الثابتة: جلب الأحدث مع الاحتفاظ بنسخة احتياطية عند انقطاع النت
-  event.respondWith(
-    fetch(req)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200) {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return networkRes;
-      })
-      .catch(() => caches.match(req))
-  );
 });
