@@ -1,20 +1,33 @@
 {
-  "name": "مطعم حمزه",
-  "short_name": "مطعم حمزه",
-  "start_url": "index.html",
+  "name": "مطعم باشا مصر | من ريحة الحبايب",
+  "short_name": "باشا مصر",
+  "description": "من ريحة الحبايب ✨ أشهى المأكولات المصرية الأصيلة - فرع جدة وفرع مكة",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#faf9f6",
-  "theme_color": "#ff6a00",
+  "orientation": "portrait",
+  "background_color": "#f3ece1",
+  "theme_color": "#b87424",
+  "dir": "rtl",
+  "lang": "ar",
   "icons": [
     {
-      "src": "images/logohamza.jpg",
+      "src": "images/logoso.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "images/logohamza.jpg",
+      "src": "images/logoso.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "images/logoso.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
