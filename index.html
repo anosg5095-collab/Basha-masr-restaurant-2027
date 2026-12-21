@@ -3272,7 +3272,7 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA تثبيت فوري ومتوافق مع GitHub Pages و Vercel و Chrome --- */
+        /* --- PWA تثبيت فوري بدون فتح قائمة المشاركة نهائياً --- */
         function isStandaloneMode() {
             return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         }
@@ -3347,7 +3347,7 @@
             }
         });
 
-        function waitForInstallPrompt(timeoutMs = 1200) {
+        function waitForInstallPrompt(timeoutMs = 6000) {
             const promptNow = deferredPrompt || window.__deferredInstallPrompt;
             if (promptNow) return Promise.resolve(promptNow);
             return new Promise((resolve) => {
@@ -3368,13 +3368,16 @@
                 return;
             }
 
-            const promptEvent = await waitForInstallPrompt(1200);
+            const btn = document.getElementById('installActionBtn');
+            const promptEvent = await waitForInstallPrompt(6000);
+
             if (promptEvent && typeof promptEvent.prompt === 'function') {
                 try {
                     await promptEvent.prompt();
                     const choiceResult = await promptEvent.userChoice;
                     if (choiceResult && choiceResult.outcome === 'accepted') {
                         document.getElementById('install-bar').classList.add('installed-hidden');
+                        showCreativeToast('تم تثبيت التطبيق ✓', '📲');
                     }
                     deferredPrompt = null;
                     window.__deferredInstallPrompt = null;
@@ -3385,14 +3388,10 @@
                 }
             }
 
-            if (typeof navigator.share === 'function') {
-                try {
-                    await navigator.share({
-                        title: 'مطعم باشا مصر',
-                        url: window.location.href
-                    });
-                } catch (e) {}
+            if (btn) {
+                btn.innerText = 'ثبّت الآن';
             }
+            showCreativeToast('افتح قائمة المتصفح ⋮ ثم «تثبيت التطبيق»', '📲', true);
         }
 
         window.addEventListener('appinstalled', () => {
