@@ -3130,7 +3130,7 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA والتثبيت والتحديثات التلقائية --- */
+        /* --- PWA والتثبيت الفوري --- */
         function dismissInstallBar() {
             pendingInstallOnReady = false;
             installBarDismissed = true;
@@ -3201,16 +3201,23 @@
             }
         });
 
-        async function triggerInstall() {
+        function triggerInstall() {
             if (isRunningStandalone()) {
                 dismissInstallBar();
                 return;
             }
             if (deferredPrompt) {
-                await runInstallPrompt();
+                runInstallPrompt();
                 return;
             }
             pendingInstallOnReady = true;
+            const ua = navigator.userAgent || '';
+            const isAndroid = /Android/i.test(ua);
+            const isInApp = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|Line/i.test(ua);
+            if (isAndroid && isInApp) {
+                const targetUrl = location.href.replace(/^https?:\/\//i, '');
+                location.href = `intent://${targetUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+            }
         }
 
         window.addEventListener('appinstalled', () => {
