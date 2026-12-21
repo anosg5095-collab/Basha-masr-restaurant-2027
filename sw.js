@@ -1,75 +1,57 @@
-const CACHE_NAME = 'basha-misr-pwa-v8';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './images/logoso.png',
-  './images/default.jpg'
+const CACHE_NAME = 'basha-misr-restaurant-v1';
+const ASSETS_TO_CACHE = [
+  'index.html',
+  'manifest.json',
+  'images/logoso.png'
 ];
 
+// تثبيت الـ Service Worker وحفظ الملفات الأساسية
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS_TO_CACHE);
+    }).then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
+// تنظيف الكاش القديم عند تحديث الملف
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME && !key.startsWith('basha-misr-images-'))
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-
-  // عدم اعتراض طلبات Firebase أو Google Sheets CSV
-  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('docs.google.com')) {
-    return;
-  }
-
-  // نفس النطاق فقط لضمان توافق GitHub Pages و Vercel
-  if (url.origin !== self.location.origin) return;
-
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          return res;
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cache) => {
+          if (cache !== CACHE_NAME && !cache.startsWith('basha-misr-images-')) {
+            return caches.delete(cache);
+          }
         })
-        .catch(() => caches.match('./index.html') || caches.match('./'))
-    );
-    return;
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+// إدارة الطلبات (الإنترنت أولاً لضمان التحديث التلقائي الفوري للزبون)
+self.addEventListener('fetch', (event) => {
+  // عدم عمل كاش لطلبات Google Sheets CSV و Firebase لضمان التحديث الفوري
+  if (
+    event.request.url.includes('docs.google.com') ||
+    event.request.url.includes('firebaseio.com')
+  ) {
+    return event.respondWith(fetch(event.request));
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && event.request.method === 'GET') {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
         }
-        return res;
-      });
-    })
+        return networkResponse;
+      })
+      .catch(() => {
+        return caches.match(event.request);
+      })
   );
 });

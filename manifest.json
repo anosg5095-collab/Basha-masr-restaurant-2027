@@ -1,24 +1,21 @@
 {
-  "name": "مطعم باشا مصر | من ريحة الحبايب",
+  "name": "مطعم باشا مصر",
   "short_name": "باشا مصر",
-  "description": "منيو وطلبات مطعم باشا مصر - فرع جدة وفرع مكة",
-  "start_url": "./",
-  "scope": "./",
+  "description": "المنيو الرسمي لمطعم باشا مصر - من ريحة الحبايب",
+  "start_url": "index.html",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f3ece1",
+  "background_color": "#140f0c",
   "theme_color": "#b87424",
-  "dir": "rtl",
-  "lang": "ar",
+  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./images/logoso.png",
+      "src": "images/logoso.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "./images/logoso.png",
+      "src": "images/logoso.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
