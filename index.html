@@ -65,7 +65,7 @@
             line-height: 1.5;
             overflow-x: hidden;
             padding-top: var(--top-fixed-height);
-            padding-bottom: 96px;
+            padding-bottom: 104px;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
@@ -1195,23 +1195,23 @@
             transition: all 0.65s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
-        /* --- أيقونة التثبيت الكريتيف الثابتة من تحت أول ما الويب سايت يفتح --- */
+        /* --- أيقونة التثبيت الكريتيف الثابتة من تحت أول ما الويب سايت يفتح (مكبرة حاجة بسيطة) --- */
         #install-bar {
             position: fixed;
-            bottom: 12px;
+            bottom: 14px;
             left: 14px;
             right: 14px;
-            max-width: 440px;
+            max-width: 495px;
             margin: 0 auto;
             background: linear-gradient(135deg, #241710 0%, #3d2618 55%, #5c3715 100%);
             color: #fcf9f4;
-            padding: 7px 9px 7px 14px;
+            padding: 10px 12px 10px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             z-index: 1500;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38), 0 0 0 1.5px rgba(217, 155, 56, 0.55);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42), 0 0 0 1.8px rgba(217, 155, 56, 0.62);
             border-radius: 999px;
             backdrop-filter: blur(14px);
             animation: installFloat 3s ease-in-out infinite;
@@ -1223,20 +1223,20 @@
         .install-brand-wrap {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 11px;
             min-width: 0;
             cursor: pointer;
             flex: 1;
         }
         .install-logo-frame {
             position: relative;
-            width: 38px;
-            height: 38px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
             background: #ffffff;
-            padding: 2px;
-            border: 1.5px solid var(--warm-gold);
-            box-shadow: 0 0 14px rgba(217, 155, 56, 0.45);
+            padding: 3px;
+            border: 1.8px solid var(--warm-gold);
+            box-shadow: 0 0 16px rgba(217, 155, 56, 0.48);
             flex-shrink: 0;
         }
         .install-logo-frame img {
@@ -1253,36 +1253,36 @@
         }
         .install-text {
             font-weight: 900;
-            font-size: 0.8rem;
+            font-size: 0.9rem;
             color: #fcf9f4;
-            line-height: 1.2;
+            line-height: 1.25;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
         .install-sub {
-            font-size: 0.67rem;
+            font-size: 0.74rem;
             font-weight: 700;
             color: var(--warm-gold);
-            line-height: 1.2;
+            line-height: 1.25;
             white-space: nowrap;
         }
         .install-actions {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 7px;
             flex-shrink: 0;
         }
         .install-btn {
             background: linear-gradient(135deg, var(--warm-gold), var(--accent));
             color: #1f140d;
             border: none;
-            padding: 7px 14px;
+            padding: 9px 18px;
             border-radius: 999px;
             font-weight: 900;
-            font-size: 0.78rem;
+            font-size: 0.86rem;
             cursor: pointer;
-            box-shadow: 0 4px 14px rgba(217, 155, 56, 0.42);
+            box-shadow: 0 5px 16px rgba(217, 155, 56, 0.45);
             white-space: nowrap;
             transition: transform 0.16s ease;
         }
@@ -1291,10 +1291,10 @@
             background: rgba(252, 249, 244, 0.14);
             color: #fcf9f4;
             border: 1px solid rgba(252, 249, 244, 0.22);
-            width: 26px;
-            height: 26px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
-            font-size: 0.72rem;
+            font-size: 0.78rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
@@ -2096,6 +2096,7 @@
         const DEFAULT_ADMIN_PASS = '1234';
         const CACHE_PREFIX = 'basha_misr_menu_v7_';
         const IMAGE_CACHE_NAME = 'basha-misr-images-permanent-v1';
+        const INSTALLED_STORAGE_KEY = 'basha_misr_app_installed_v1';
 
         let currentBranchKey = 'jeddah';
         let branchMenus = { jeddah: [], makkah: [] };
@@ -3301,16 +3302,28 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA تثبيت فوري --- */
+        /* --- PWA تثبيت رسمي وإخفاء دائم بعد التثبيت --- */
+        function isAppAlreadyInstalled() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
+                return true;
+            }
+            try {
+                return localStorage.getItem(INSTALLED_STORAGE_KEY) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
         function dismissInstallBar() {
             document.getElementById('install-bar').style.display = 'none';
         }
 
         function syncInstallBarState() {
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
             const bar = document.getElementById('install-bar');
             if (!bar) return;
-            if (isStandalone) {
+            if (isAppAlreadyInstalled()) {
                 bar.style.display = 'none';
             } else {
                 bar.style.display = 'flex';
@@ -3354,45 +3367,36 @@
         });
 
         async function triggerInstall() {
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-            if (isStandalone) {
+            if (isAppAlreadyInstalled()) {
                 document.getElementById('install-bar').style.display = 'none';
                 return;
             }
 
             if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const choiceResult = await deferredPrompt.userChoice.catch(() => null);
-                if (choiceResult && choiceResult.outcome === 'accepted') {
-                    document.getElementById('install-bar').style.display = 'none';
-                    showCreativeToast('جاري تثبيت التطبيق ✓', '📲');
-                }
+                const promptEvent = deferredPrompt;
                 deferredPrompt = null;
+                await promptEvent.prompt();
+                const choiceResult = await promptEvent.userChoice.catch(() => null);
+                if (choiceResult && choiceResult.outcome === 'accepted') {
+                    try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
+                    document.getElementById('install-bar').style.display = 'none';
+                }
                 return;
             }
 
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             if (isIOS) {
-                if (navigator.share) {
-                    try {
-                        await navigator.share({
-                            title: 'مطعم باشا مصر',
-                            url: window.location.href
-                        });
-                        return;
-                    } catch (err) {}
-                }
                 document.getElementById('iosPopup').style.display = 'flex';
                 return;
             }
 
-            showCreativeToast('جاري تجهيز التثبيت...', '📲');
+            showCreativeToast('افتح قائمة المتصفح واختر إضافة إلى الشاشة الرئيسية', '📲', true);
         }
 
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
+            try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
             document.getElementById('install-bar').style.display = 'none';
-            showCreativeToast('تم تثبيت التطبيق بنجاح ✓', '🎉');
         });
 
         initApp();
