@@ -15,7 +15,6 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://docs.google.com">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
     
     <style>
@@ -66,7 +65,7 @@
             overflow-x: hidden;
             padding-top: var(--top-fixed-height);
             padding-bottom: 92px;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         /* --- شاشة الترحيب --- */
@@ -78,7 +77,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+            transition: 0.55s cubic-bezier(0.65, 0, 0.35, 1);
         }
         body.dark-mode #splash-screen {
             background: radial-gradient(circle at center, #241b15 0%, #120d0a 100%);
@@ -266,13 +265,13 @@
             position: fixed;
             inset: 0;
             background: rgba(24, 16, 11, 0.78);
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(8px);
             z-index: 8500;
             display: none;
             justify-content: center;
             align-items: center;
             padding: 18px;
-            animation: fadeIn 0.35s ease;
+            animation: fadeIn 0.25s ease;
         }
         @keyframes fadeIn {
             from { opacity: 0; }
@@ -290,10 +289,10 @@
             text-align: center;
             border: 2px solid rgba(217, 155, 56, 0.45);
             box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
-            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         @keyframes popUp {
-            from { transform: scale(0.9) translateY(20px); opacity: 0; }
+            from { transform: scale(0.92) translateY(14px); opacity: 0; }
             to { transform: scale(1) translateY(0); opacity: 1; }
         }
         .branch-modal-logo {
@@ -335,7 +334,7 @@
             gap: 12px;
             cursor: pointer;
             text-align: right;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
         }
         .branch-choice-btn:hover, .branch-choice-btn:active {
             border-color: var(--accent);
@@ -787,13 +786,6 @@
             flex-wrap: wrap;
             gap: 6px;
         }
-        .variants-row.shake-warn { animation: gentleShake 0.4s ease; }
-        @keyframes gentleShake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-4px); }
-            50% { transform: translateX(4px); }
-            75% { transform: translateX(-2px); }
-        }
         .variant-chip {
             background: var(--bg);
             border: 1.2px solid var(--card-border);
@@ -1202,17 +1194,16 @@
             margin: 0 auto;
             background: linear-gradient(135deg, #2a1c14 0%, #3d2618 100%);
             color: #fcf9f4;
-            padding: 9px 11px;
+            padding: 9px 12px;
             display: none;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
             z-index: 1600;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
             border-radius: 20px;
-            border: 1.5px solid rgba(217, 155, 56, 0.65);
-            backdrop-filter: blur(10px);
-            animation: installSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1.5px solid rgba(217, 155, 56, 0.7);
+            animation: installSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
         @keyframes installSlideUp {
             from { transform: translateY(130%); opacity: 0; }
@@ -1242,23 +1233,11 @@
             object-fit: contain;
             display: block;
         }
-        .install-text-col {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
         .install-text {
             font-weight: 900;
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             color: #fcf9f4;
             line-height: 1.25;
-        }
-        .install-sub {
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: var(--warm-gold);
-            line-height: 1.2;
-            margin-top: 2px;
         }
         .install-actions {
             display: flex;
@@ -1270,14 +1249,14 @@
             background: linear-gradient(135deg, var(--warm-gold), var(--accent));
             color: #ffffff;
             border: none;
-            padding: 8px 15px;
+            padding: 8px 16px;
             border-radius: 12px;
             font-weight: 900;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             cursor: pointer;
             box-shadow: 0 4px 14px rgba(217, 155, 56, 0.42);
             white-space: nowrap;
-            transition: transform 0.16s ease;
+            transition: transform 0.15s ease;
         }
         .install-btn:active { transform: scale(0.95); }
         .install-dismiss-btn {
@@ -1293,36 +1272,6 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .ios-popup {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.65);
-            z-index: 3000;
-            display: none;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        .ios-content {
-            background: var(--white);
-            color: var(--main-text);
-            padding: 24px;
-            border-radius: 24px;
-            text-align: center;
-            max-width: 320px;
-        }
-        .ios-content h3 { margin-bottom: 10px; font-size: 1.1rem; color: var(--accent); }
-        .ios-content p { font-size: 0.88rem; margin-bottom: 15px; font-weight: 600; }
-        .ios-close {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 8px 22px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-weight: 700;
         }
 
         /* --- Footer وتنسيق ويب تيك + زر اطلب موقعك الآن --- */
@@ -1902,28 +1851,17 @@
         </div>
     </div>
 
-    <!-- شريط التثبيت الكريتيف البسيط -->
+    <!-- شريط التثبيت الكريتيف السريع -->
     <div id="install-bar">
         <div class="install-brand-wrap">
             <div class="install-logo-frame">
                 <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
             </div>
-            <div class="install-text-col">
-                <span class="install-text">ثبّت الأبليكيشن الآن</span>
-                <span class="install-sub">تطبيق باشا مصر • وصول سريع ✨</span>
-            </div>
+            <span class="install-text">ثبّت الأبليكيشن الآن</span>
         </div>
         <div class="install-actions">
             <button type="button" class="install-btn" id="installActionBtn" onclick="triggerInstall()">تثبيت</button>
             <button type="button" class="install-dismiss-btn" onclick="dismissInstallBar()" title="إغلاق">✕</button>
-        </div>
-    </div>
-
-    <div id="iosPopup" class="ios-popup" onclick="if(event.target==this) this.style.display='none'">
-        <div class="ios-content">
-            <h3>تثبيت باشا مصر للأيفون</h3>
-            <p>اضغط على زر المشاركة <b>⇧</b> في متصفح Safari، ثم اختر <b>"إضافة إلى الشاشة الرئيسية ➕"</b>.</p>
-            <button class="ios-close" onclick="document.getElementById('iosPopup').style.display='none'">حسناً</button>
         </div>
     </div>
 
@@ -2087,7 +2025,7 @@
         const IMAGES_PATH = "./images/";
         const FIREBASE_DB_URL = 'https://somo-sushi-admin-21a5b-default-rtdb.firebaseio.com';
         const DEFAULT_ADMIN_PASS = '1234';
-        const CACHE_PREFIX = 'basha_misr_menu_v8_';
+        const CACHE_PREFIX = 'basha_misr_menu_v9_';
         const INSTALLED_STORAGE_KEY = 'basha_misr_app_installed_v1';
 
         let currentBranchKey = 'jeddah';
@@ -2141,10 +2079,7 @@
                 return;
             }
 
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (deferredPrompt || isIOS) {
-                bar.style.display = 'flex';
-            }
+            bar.style.display = 'flex';
         }
 
         function showCreativeToast(message, icon = '✓', shakeAlert = false) {
@@ -2175,23 +2110,6 @@
                 .replace(/^_+|_+$/g, '') || 'item';
         }
 
-        /* --- تسخين الصور في ذاكرة المتصفح بدون حجب التحديثات المستقبلية على GitHub --- */
-        function warmImagesFast(data) {
-            const seen = new Set();
-            const queueUrl = (url) => {
-                if (!url || seen.has(url)) return;
-                seen.add(url);
-                const img = new Image();
-                img.decoding = 'async';
-                img.src = url;
-            };
-            queueUrl(`${IMAGES_PATH}logoso.png`);
-            queueUrl(`${IMAGES_PATH}default.jpg`);
-            const cats = [...new Set(data.map(i => i.category))];
-            cats.forEach(c => queueUrl(`${IMAGES_PATH}${c}.jpg`));
-            data.forEach(item => queueUrl(item.img));
-        }
-
         function parseFlavorAndCleanName(rawName, rawDesc, rawCat) {
             const combined = `${rawName || ''} ${rawDesc || ''} ${rawCat || ''}`;
             const isHawawshi = /حواوشي/i.test(combined);
@@ -2214,7 +2132,7 @@
 
         /* --- Firebase Helpers --- */
         async function fbGet(path) {
-            const res = await fetch(`${FIREBASE_DB_URL}/${path}.json?t=${Date.now()}`, { cache: 'no-store' });
+            const res = await fetch(`${FIREBASE_DB_URL}/${path}.json?t=${Date.now()}`);
             if (!res.ok) throw new Error('Firebase GET failed');
             return await res.json();
         }
@@ -2601,7 +2519,7 @@
             const cacheKey = CACHE_PREFIX + branchKey;
 
             try {
-                const res = await fetch(`${branch.csvUrl}&t=${Date.now()}`, { cache: 'no-store' });
+                const res = await fetch(`${branch.csvUrl}&t=${Math.floor(Date.now() / 60000)}`);
                 if (res.ok) {
                     const csvText = await res.text();
                     const rows = parseCSV(csvText).slice(1);
@@ -2621,7 +2539,7 @@
             const counterEl = document.getElementById('loadPercentage');
             const fillEl = document.getElementById('splashProgressFill');
             const startTime = performance.now();
-            const duration = 3000;
+            const duration = 2200;
 
             if (counterEl) counterEl.innerText = '0';
             if (fillEl) fillEl.style.width = '0%';
@@ -2647,14 +2565,11 @@
             syncFixedLayoutOffset();
             isAppAlreadyInstalled();
 
-            const cachedJeddah = loadBranchCacheSync('jeddah');
-            const cachedMakkah = loadBranchCacheSync('makkah');
-            if (cachedJeddah.length || cachedMakkah.length) {
-                warmImagesFast([...cachedJeddah, ...cachedMakkah]);
-            }
+            loadBranchCacheSync('jeddah');
+            loadBranchCacheSync('makkah');
 
-            fetchBranchSheet('jeddah').then(d => { if (d.length) warmImagesFast(d); });
-            fetchBranchSheet('makkah').then(d => { if (d.length) warmImagesFast(d); });
+            fetchBranchSheet('jeddah');
+            fetchBranchSheet('makkah');
 
             initPWA();
             await new Promise(resolve => startCreativeCounter(resolve));
@@ -2701,7 +2616,8 @@
             menuReadyForInstallBar = true;
             refreshInstallBarVisibility();
 
-            syncFirebaseAdminState();
+            setTimeout(() => syncFirebaseAdminState(), 250);
+
             fetchBranchSheet(branchKey).then(updated => {
                 if (updated && updated.length && currentBranchKey === branchKey) {
                     const hadItems = menuData.length > 0;
@@ -2714,7 +2630,6 @@
                             selectedFlavor: ''
                         };
                     });
-                    warmImagesFast(updated);
                     if (!hadItems) {
                         renderNav();
                     } else {
@@ -2746,7 +2661,7 @@
             document.getElementById('catNav').innerHTML = orderedCats.map((catName, idx) => `
                 <div class="cat-item ${idx === activeIdx ? 'active' : ''}" onclick="filterCat(this, ${idx})">
                     <div class="cat-img-box">
-                        <img src="${IMAGES_PATH}${catName}.jpg" onerror="this.onerror=null; this.src='${IMAGES_PATH}default.jpg';" loading="eager" decoding="async" fetchpriority="high">
+                        <img src="${IMAGES_PATH}${catName}.jpg" onerror="this.onerror=null; this.src='${IMAGES_PATH}default.jpg';" loading="eager" decoding="async">
                     </div>
                     <span>${catName}</span>
                 </div>`).join('');
@@ -2881,7 +2796,7 @@
                 return `
                 <div class="food-card ${available ? '' : 'unavailable'}" data-id="${item.id}" onclick="openItemDetail(${item.id})">
                     <div class="item-img-box">
-                        <img src="${item.img}" onerror="this.src='${IMAGES_PATH}default.jpg'" loading="eager" decoding="async" ${idx < 6 ? 'fetchpriority="high"' : ''} alt="${item.name}">
+                        <img src="${item.img}" onerror="this.src='${IMAGES_PATH}default.jpg'" loading="${idx < 4 ? 'eager' : 'lazy'}" decoding="async" alt="${item.name}">
                     </div>
                     <div class="food-info">
                         <div class="food-top-row">
@@ -2901,7 +2816,7 @@
             document.getElementById('menuList').innerHTML = headerHtml + cardsHtml;
         }
 
-        /* --- اختيار حار أو عادي لكل صنف بشكل مستقل تماماً --- */
+        /* --- اختيار حار أو عادي --- */
         function openFlavorPicker(item, variant, btn, x, y) {
             pendingFlavorOrder = { item, variant, btn, x, y };
             document.getElementById('flavorPickerTitle').innerText = item.name;
@@ -3341,13 +3256,11 @@
                         });
                     });
 
-                    // فحص دوري للتحديثات كل 15 دقيقة طالما التطبيق مفتوح
                     setInterval(() => {
                         reg.update().catch(() => {});
                     }, 15 * 60 * 1000);
-                }).catch(err => console.log('SW registration failed:', err));
+                }).catch(() => {});
 
-                // فحص التحديثات فور عودة المستخدم للتطبيق
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') {
                         navigator.serviceWorker.getRegistration().then(reg => {
@@ -3374,12 +3287,6 @@
                 return;
             }
 
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS) {
-                document.getElementById('iosPopup').style.display = 'flex';
-                return;
-            }
-
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 const choiceResult = await deferredPrompt.userChoice;
@@ -3388,8 +3295,14 @@
                     document.getElementById('install-bar').style.display = 'none';
                 }
                 deferredPrompt = null;
+                return;
+            }
+
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            if (isIOS) {
+                showCreativeToast('من سهم المشاركة ⇧ ثم "إضافة إلى الشاشة الرئيسية"', '📲', true);
             } else {
-                showCreativeToast('افتح من المتصفح لتثبيت التطبيق', '📲');
+                showCreativeToast('من قائمة المتصفح اختر "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية"', '📲', true);
             }
         }
 
