@@ -1306,36 +1306,6 @@
             justify-content: center;
         }
 
-        .ios-popup {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.65);
-            z-index: 3000;
-            display: none;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        .ios-content {
-            background: var(--white);
-            color: var(--main-text);
-            padding: 24px;
-            border-radius: 24px;
-            text-align: center;
-            max-width: 320px;
-        }
-        .ios-content h3 { margin-bottom: 10px; font-size: 1.1rem; color: var(--accent); }
-        .ios-content p { font-size: 0.88rem; margin-bottom: 15px; font-weight: 600; }
-        .ios-close {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 8px 22px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-weight: 700;
-        }
-
         /* --- Footer وتنسيق ويب تيك + زر اطلب موقعك الآن --- */
         .restaurant-footer {
             padding: 26px 16px;
@@ -1920,21 +1890,13 @@
                 <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
             </div>
             <div class="install-text-col">
-                <span class="install-text">ثبّت الأبلكيشن الآن</span>
-                <span class="install-sub">تثبيت فوري بضغطة واحدة ✨</span>
+                <span class="install-text">ثبّت الآن</span>
+                <span class="install-sub">تطبيق باشا مصر ✨</span>
             </div>
         </div>
         <div class="install-actions">
-            <button type="button" class="install-btn" id="installActionBtn" onclick="triggerInstall()">تثبيت</button>
+            <button type="button" class="install-btn" id="installActionBtn" onclick="triggerInstall()">ثبّت الآن</button>
             <button type="button" class="install-dismiss-btn" onclick="dismissInstallBar()" title="إغلاق">✕</button>
-        </div>
-    </div>
-
-    <div id="iosPopup" class="ios-popup" onclick="if(event.target==this) this.style.display='none'">
-        <div class="ios-content">
-            <h3>تثبيت باشا مصر للأيفون</h3>
-            <p>اضغط على زر المشاركة <b>⇧</b> في متصفح Safari، ثم اختر <b>"إضافة إلى الشاشة الرئيسية ➕"</b>.</p>
-            <button class="ios-close" onclick="document.getElementById('iosPopup').style.display='none'">حسناً</button>
         </div>
     </div>
 
@@ -2106,7 +2068,8 @@
         let menuData = [];
         let cart = [];
         let currentTotal = 0;
-        let deferredPrompt;
+        let deferredPrompt = null;
+        let installPromptResolver = null;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
         let activeDetailItemId = null;
@@ -3307,7 +3270,7 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA تثبيت فوري وشيك --- */
+        /* --- PWA تثبيت فوري بدون أي خطوات --- */
         function isStandaloneMode() {
             return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         }
@@ -3360,52 +3323,62 @@
             e.preventDefault();
             deferredPrompt = e;
             syncInstallBarVisibility();
+            if (typeof installPromptResolver === 'function') {
+                const resolve = installPromptResolver;
+                installPromptResolver = null;
+                resolve(e);
+            }
         });
 
-        async function triggerInstall() {
-            const btn = document.getElementById('installActionBtn');
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        function waitForInstallPrompt(timeoutMs = 1800) {
+            if (deferredPrompt) return Promise.resolve(deferredPrompt);
+            return new Promise((resolve) => {
+                const timer = setTimeout(() => {
+                    installPromptResolver = null;
+                    resolve(null);
+                }, timeoutMs);
+                installPromptResolver = (evt) => {
+                    clearTimeout(timer);
+                    resolve(evt);
+                };
+            });
+        }
 
-            if (deferredPrompt) {
+        async function triggerInstall() {
+            if (isStandaloneMode()) {
+                document.getElementById('install-bar').classList.add('installed-hidden');
+                return;
+            }
+
+            const promptEvent = await waitForInstallPrompt(1800);
+            if (promptEvent) {
                 try {
-                    if (btn) btn.innerText = 'جاري...';
-                    deferredPrompt.prompt();
-                    const choiceResult = await deferredPrompt.userChoice;
+                    promptEvent.prompt();
+                    const choiceResult = await promptEvent.userChoice;
                     if (choiceResult && choiceResult.outcome === 'accepted') {
                         document.getElementById('install-bar').classList.add('installed-hidden');
-                        showCreativeToast('تم تثبيت الأبلكيشن ✓', '📲');
-                    } else if (btn) {
-                        btn.innerText = 'تثبيت';
                     }
                     deferredPrompt = null;
                     return;
                 } catch (err) {
-                    if (btn) btn.innerText = 'تثبيت';
+                    deferredPrompt = null;
                 }
             }
 
-            if (isIOS) {
-                if (typeof navigator.share === 'function') {
-                    try {
-                        await navigator.share({
-                            title: 'مطعم باشا مصر',
-                            text: 'ثبّت تطبيق مطعم باشا مصر على شاشتك الرئيسية',
-                            url: window.location.href
-                        });
-                        return;
-                    } catch (e) {}
-                }
-                document.getElementById('iosPopup').style.display = 'flex';
-                return;
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            if (isIOS && typeof navigator.share === 'function') {
+                try {
+                    await navigator.share({
+                        title: 'مطعم باشا مصر',
+                        url: window.location.href
+                    });
+                } catch (e) {}
             }
-
-            showCreativeToast('اضغط قائمة المتصفح ← تثبيت التطبيق', '📲', true);
         }
 
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
             document.getElementById('install-bar').classList.add('installed-hidden');
-            showCreativeToast('تم تثبيت الأبلكيشن ✓', '📲');
         });
 
         initApp();
