@@ -65,7 +65,7 @@
             line-height: 1.5;
             overflow-x: hidden;
             padding-top: var(--top-fixed-height);
-            padding-bottom: 112px;
+            padding-bottom: 85px;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
@@ -1195,54 +1195,58 @@
             transition: all 0.65s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
-        /* --- شريط التثبيت الشيك الثابت من تحت (مكبر حاجة بسيطة) --- */
+        /* --- أيقونة تثبيت التطبيق الفورية والشيك أسفل الموقع --- */
         #install-bar {
             position: fixed;
-            bottom: 14px;
+            bottom: 12px;
             left: 12px;
             right: 12px;
-            max-width: 530px;
+            max-width: 540px;
             margin: 0 auto;
-            background: linear-gradient(135deg, #1d120c 0%, #362115 52%, #593514 100%);
+            background: linear-gradient(135deg, rgba(42, 28, 20, 0.96) 0%, rgba(61, 39, 26, 0.96) 100%);
             color: #fcf9f4;
-            padding: 12px 14px 12px 18px;
+            padding: 9px 11px 9px 13px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            z-index: 4500;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), 0 0 0 1.8px rgba(217, 155, 56, 0.68);
-            border-radius: 999px;
-            backdrop-filter: blur(16px);
-            animation: installFloat 3s ease-in-out infinite;
+            gap: 10px;
+            z-index: 1500;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(217, 155, 56, 0.25);
+            border-radius: 22px;
+            border: 1.5px solid rgba(217, 155, 56, 0.65);
+            backdrop-filter: blur(14px);
+            animation: installFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        @keyframes installFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-3px); }
+        #install-bar.installed-hidden {
+            display: none !important;
+        }
+        @keyframes installFloatIn {
+            from { transform: translateY(28px) scale(0.96); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
         }
         .install-brand-wrap {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             min-width: 0;
             cursor: pointer;
             flex: 1;
         }
         .install-logo-frame {
             position: relative;
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
             background: #ffffff;
             padding: 3px;
-            border: 2px solid var(--warm-gold);
-            box-shadow: 0 0 18px rgba(217, 155, 56, 0.52);
+            border: 1.5px solid var(--warm-gold);
+            box-shadow: 0 4px 14px rgba(217, 155, 56, 0.32);
             flex-shrink: 0;
         }
         .install-logo-frame img {
             width: 100%;
             height: 100%;
-            border-radius: 50%;
+            border-radius: 10px;
             object-fit: contain;
             display: block;
         }
@@ -1253,48 +1257,48 @@
         }
         .install-text {
             font-weight: 900;
-            font-size: 0.96rem;
+            font-size: 0.83rem;
             color: #fcf9f4;
-            line-height: 1.25;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            line-height: 1.2;
         }
         .install-sub {
-            font-size: 0.76rem;
+            font-size: 0.69rem;
             font-weight: 700;
             color: var(--warm-gold);
-            line-height: 1.25;
-            white-space: nowrap;
+            line-height: 1.2;
+            margin-top: 2px;
         }
         .install-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-shrink: 0;
         }
         .install-btn {
-            background: linear-gradient(135deg, #f3bd52, var(--accent));
-            color: #1c110b;
+            position: relative;
+            background: linear-gradient(135deg, var(--warm-gold), var(--accent));
+            color: #ffffff;
             border: none;
-            padding: 10px 20px;
-            border-radius: 999px;
+            padding: 8px 15px;
+            border-radius: 13px;
             font-weight: 900;
-            font-size: 0.9rem;
-            cursor: pointer;
-            box-shadow: 0 6px 18px rgba(217, 155, 56, 0.48);
-            white-space: nowrap;
-            transition: transform 0.16s ease;
-        }
-        .install-btn:active { transform: scale(0.94); }
-        .install-dismiss-btn {
-            background: rgba(252, 249, 244, 0.14);
-            color: #fcf9f4;
-            border: 1px solid rgba(252, 249, 244, 0.22);
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
             font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(217, 155, 56, 0.42);
+            white-space: nowrap;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .install-btn:active {
+            transform: scale(0.95);
+        }
+        .install-dismiss-btn {
+            background: rgba(252, 249, 244, 0.12);
+            color: #fcf9f4;
+            border: 1px solid rgba(252, 249, 244, 0.2);
+            width: 26px;
+            height: 26px;
+            border-radius: 9px;
+            font-size: 0.75rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
@@ -1739,25 +1743,6 @@
             cursor: pointer;
         }
     </style>
-
-    <script>
-        window.__deferredInstallPrompt = null;
-        window.addEventListener('beforeinstallprompt', function (e) {
-            e.preventDefault();
-            window.__deferredInstallPrompt = e;
-            var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-            var bar = document.getElementById('install-bar');
-            if (bar && !isStandalone) {
-                bar.style.display = 'flex';
-            }
-        });
-        window.addEventListener('appinstalled', function () {
-            window.__deferredInstallPrompt = null;
-            try { localStorage.setItem('basha_misr_app_installed_v1', '1'); } catch (err) {}
-            var bar = document.getElementById('install-bar');
-            if (bar) bar.style.display = 'none';
-        });
-    </script>
 </head>
 <body>
 
@@ -1928,15 +1913,15 @@
         </div>
     </div>
 
-    <!-- شريط التثبيت الشيك الثابت في أسفل الشاشة -->
+    <!-- أيقونة تثبيت التطبيق الفورية والشيك أسفل الموقع -->
     <div id="install-bar">
         <div class="install-brand-wrap" onclick="triggerInstall()">
             <div class="install-logo-frame">
                 <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
             </div>
             <div class="install-text-col">
-                <span class="install-text">ثبّت الابلكيشن الآن</span>
-                <span class="install-sub">تثبيت فوري على موبايلك ✨</span>
+                <span class="install-text">ثبّت الأبلكيشن الآن</span>
+                <span class="install-sub">تثبيت فوري بضغطة واحدة ✨</span>
             </div>
         </div>
         <div class="install-actions">
@@ -2115,13 +2100,13 @@
         const DEFAULT_ADMIN_PASS = '1234';
         const CACHE_PREFIX = 'basha_misr_menu_v7_';
         const IMAGE_CACHE_NAME = 'basha-misr-images-permanent-v1';
-        const INSTALLED_STORAGE_KEY = 'basha_misr_app_installed_v1';
 
         let currentBranchKey = 'jeddah';
         let branchMenus = { jeddah: [], makkah: [] };
         let menuData = [];
         let cart = [];
         let currentTotal = 0;
+        let deferredPrompt;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
         let activeDetailItemId = null;
@@ -2134,6 +2119,7 @@
         let secretTapCount = 0;
         let secretTapTimer = null;
         let toastTimer = null;
+        let swRefreshing = false;
 
         function showCreativeToast(message, icon = '✓', shakeAlert = false) {
             const toast = document.getElementById('creativeToast');
@@ -2540,10 +2526,12 @@
             return (!isNaN(val) && val > 0) ? val : 0;
         }
 
-        /* --- السعر الافتراضي لأي صنف متعدد الأسعار (بما فيه المحاشي) = أقل سعر --- */
-        function getMediumPriceVariant(variants) {
+        /* --- السعر الافتراضي الأقل لأي صنف له أكثر من سعر (بما في ذلك المحاشي) --- */
+        function getLowestPriceVariant(variants) {
             if (!variants.length) return { label: '', price: 0 };
-            return variants.reduce((lowest, current) => current.price < lowest.price ? current : lowest, variants[0]);
+            return variants.reduce((minVar, currVar) =>
+                currVar.price < minVar.price ? currVar : minVar
+            , variants[0]);
         }
 
         function mapRowsToMenu(parsedRows) {
@@ -2656,7 +2644,7 @@
 
         async function initApp() {
             syncFixedLayoutOffset();
-            syncInstallBarState();
+            initPWA();
 
             const cachedJeddah = loadBranchCacheSync('jeddah');
             const cachedMakkah = loadBranchCacheSync('makkah');
@@ -2671,7 +2659,6 @@
 
             document.getElementById('splash-screen').classList.add('splash-hidden');
             openBranchSelector();
-            initPWA();
         }
 
         function openBranchSelector() {
@@ -2854,7 +2841,7 @@
                 const hasChosenVariant = !item.hasSizes || (item.selectedVariantIdx >= 0 && item.variants[item.selectedVariantIdx]);
                 const displayedVariant = hasChosenVariant
                     ? (item.variants[item.selectedVariantIdx] || item.variants[0])
-                    : getMediumPriceVariant(item.variants);
+                    : getLowestPriceVariant(item.variants);
                 const priceText = `${displayedVariant.price} ${CURRENCY}`;
 
                 const variantsHtml = item.hasSizes
@@ -3028,7 +3015,7 @@
             const hasChosenVariant = !item.hasSizes || (item.selectedVariantIdx >= 0 && item.variants[item.selectedVariantIdx]);
             const displayedVariant = hasChosenVariant
                 ? (item.variants[item.selectedVariantIdx] || item.variants[0])
-                : getMediumPriceVariant(item.variants);
+                : getLowestPriceVariant(item.variants);
             const priceText = `${displayedVariant.price} ${CURRENCY}`;
             document.getElementById('detailItemPrice').innerText = priceText;
             document.getElementById('detailBtnPrice').innerText = priceText;
@@ -3320,66 +3307,106 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA تثبيت رسمي فوري (نفس نافذة الصورة) وإخفاء دائم بعد التثبيت --- */
-        function isAppAlreadyInstalled() {
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-            if (isStandalone) {
-                try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
-                return true;
+        /* --- PWA تثبيت فوري وشيك --- */
+        function isStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function syncInstallBarVisibility() {
+            const bar = document.getElementById('install-bar');
+            if (!bar) return;
+            if (isStandaloneMode()) {
+                bar.classList.add('installed-hidden');
+            } else {
+                bar.classList.remove('installed-hidden');
             }
-            return false;
         }
 
         function dismissInstallBar() {
-            document.getElementById('install-bar').style.display = 'none';
-        }
-
-        function syncInstallBarState() {
-            const bar = document.getElementById('install-bar');
-            if (!bar) return;
-            if (isAppAlreadyInstalled()) {
-                bar.style.display = 'none';
-            } else {
-                bar.style.display = 'flex';
-            }
+            document.getElementById('install-bar').classList.add('installed-hidden');
         }
 
         function initPWA() {
-            syncInstallBarState();
+            syncInstallBarVisibility();
 
             if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (swRefreshing) return;
+                    swRefreshing = true;
+                    window.location.reload();
+                });
+
                 navigator.serviceWorker.register('sw.js').then(reg => {
                     reg.update().catch(() => {});
+
+                    if (reg.waiting) {
+                        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                    }
+
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        if (!newWorker) return;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                            }
+                        });
+                    });
                 }).catch(err => console.log('SW registration failed:', err));
             }
         }
 
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            syncInstallBarVisibility();
+        });
+
         async function triggerInstall() {
-            if (isAppAlreadyInstalled()) {
-                document.getElementById('install-bar').style.display = 'none';
-                return;
-            }
-
-            const promptEvent = window.__deferredInstallPrompt;
-            if (promptEvent) {
-                window.__deferredInstallPrompt = null;
-                promptEvent.prompt();
-                const choiceResult = await promptEvent.userChoice.catch(() => null);
-                if (choiceResult && choiceResult.outcome === 'accepted') {
-                    try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
-                    document.getElementById('install-bar').style.display = 'none';
-                }
-                return;
-            }
-
+            const btn = document.getElementById('installActionBtn');
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+            if (deferredPrompt) {
+                try {
+                    if (btn) btn.innerText = 'جاري...';
+                    deferredPrompt.prompt();
+                    const choiceResult = await deferredPrompt.userChoice;
+                    if (choiceResult && choiceResult.outcome === 'accepted') {
+                        document.getElementById('install-bar').classList.add('installed-hidden');
+                        showCreativeToast('تم تثبيت الأبلكيشن ✓', '📲');
+                    } else if (btn) {
+                        btn.innerText = 'تثبيت';
+                    }
+                    deferredPrompt = null;
+                    return;
+                } catch (err) {
+                    if (btn) btn.innerText = 'تثبيت';
+                }
+            }
+
             if (isIOS) {
+                if (typeof navigator.share === 'function') {
+                    try {
+                        await navigator.share({
+                            title: 'مطعم باشا مصر',
+                            text: 'ثبّت تطبيق مطعم باشا مصر على شاشتك الرئيسية',
+                            url: window.location.href
+                        });
+                        return;
+                    } catch (e) {}
+                }
                 document.getElementById('iosPopup').style.display = 'flex';
                 return;
             }
 
-            showCreativeToast('من القائمة ⋮ اختر "تثبيت التطبيق"', '📲', true);
+            showCreativeToast('اضغط قائمة المتصفح ← تثبيت التطبيق', '📲', true);
         }
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            document.getElementById('install-bar').classList.add('installed-hidden');
+            showCreativeToast('تم تثبيت الأبلكيشن ✓', '📲');
+        });
 
         initApp();
     </script>
