@@ -64,7 +64,7 @@
             line-height: 1.5;
             overflow-x: hidden;
             padding-top: var(--top-fixed-height);
-            padding-bottom: 92px;
+            padding-bottom: 100px;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
@@ -73,7 +73,7 @@
             position: fixed;
             inset: 0;
             background: radial-gradient(circle at center, #fcf9f4 0%, #efe5d5 100%);
-            z-index: 9999;
+            z-index: 20000;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -217,7 +217,7 @@
             border-radius: 15px;
             font-size: 0.76rem;
             font-weight: 800;
-            z-index: 9600;
+            z-index: 15000;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -260,6 +260,112 @@
             flex-shrink: 0;
         }
 
+        /* --- شريط التثبيت الكريتيف السريع (أعلى من كل الطبقات بعد شاشة التحميل) --- */
+        #install-bar {
+            position: fixed;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            max-width: 520px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #2a1c14 0%, #3d2618 100%);
+            color: #fcf9f4;
+            padding: 9px 12px;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 12000;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+            border-radius: 20px;
+            border: 1.5px solid rgba(217, 155, 56, 0.78);
+            animation: installSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes installSlideUp {
+            from { transform: translateY(130%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .install-main-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        .install-brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .install-logo-frame {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: #ffffff;
+            padding: 3px;
+            border: 1.5px solid var(--warm-gold);
+            box-shadow: 0 4px 12px rgba(217, 155, 56, 0.32);
+            flex-shrink: 0;
+        }
+        .install-logo-frame img {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            object-fit: contain;
+            display: block;
+        }
+        .install-text {
+            font-weight: 900;
+            font-size: 0.92rem;
+            color: #fcf9f4;
+            line-height: 1.25;
+        }
+        .install-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .install-btn {
+            background: linear-gradient(135deg, var(--warm-gold), var(--accent));
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.84rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(217, 155, 56, 0.45);
+            white-space: nowrap;
+            transition: transform 0.15s ease;
+        }
+        .install-btn:active { transform: scale(0.95); }
+        .install-dismiss-btn {
+            background: rgba(252, 249, 244, 0.12);
+            color: #fcf9f4;
+            border: 1px solid rgba(252, 249, 244, 0.22);
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .install-tip-line {
+            display: none;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #ffd573;
+            background: rgba(217, 155, 56, 0.14);
+            border-radius: 11px;
+            padding: 5px 10px;
+            line-height: 1.4;
+        }
+
         /* --- شاشة اختيار الفرع الكريتيف (جدة / مكة) --- */
         #branch-selector-overlay {
             position: fixed;
@@ -270,7 +376,7 @@
             display: none;
             justify-content: center;
             align-items: center;
-            padding: 18px;
+            padding: 18px 18px 84px 18px;
             animation: fadeIn 0.25s ease;
         }
         @keyframes fadeIn {
@@ -285,7 +391,7 @@
             width: 100%;
             max-width: 430px;
             border-radius: 30px;
-            padding: 26px 20px;
+            padding: 24px 20px;
             text-align: center;
             border: 2px solid rgba(217, 155, 56, 0.45);
             box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
@@ -296,8 +402,8 @@
             to { transform: scale(1) translateY(0); opacity: 1; }
         }
         .branch-modal-logo {
-            width: 82px;
-            height: 82px;
+            width: 78px;
+            height: 78px;
             border-radius: 22px;
             object-fit: contain;
             background: #fff;
@@ -307,16 +413,16 @@
             box-shadow: 0 8px 20px rgba(184, 116, 36, 0.22);
         }
         .branch-modal-title {
-            font-size: 1.38rem;
+            font-size: 1.35rem;
             font-weight: 900;
             color: var(--main-text);
             margin-bottom: 4px;
         }
         .branch-modal-sub {
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             color: var(--desc-text);
             font-weight: 700;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
         .branches-grid {
             display: flex;
@@ -327,7 +433,7 @@
             background: var(--bg);
             border: 1.8px solid rgba(184, 116, 36, 0.28);
             border-radius: 20px;
-            padding: 15px 16px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1184,96 +1290,6 @@
             transition: all 0.65s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
-        /* --- شريط التثبيت الكريتيف البسيط ("ثبّت الأبليكيشن الآن") --- */
-        #install-bar {
-            position: fixed;
-            bottom: 12px;
-            left: 12px;
-            right: 12px;
-            max-width: 520px;
-            margin: 0 auto;
-            background: linear-gradient(135deg, #2a1c14 0%, #3d2618 100%);
-            color: #fcf9f4;
-            padding: 9px 12px;
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            z-index: 1600;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
-            border-radius: 20px;
-            border: 1.5px solid rgba(217, 155, 56, 0.7);
-            animation: installSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @keyframes installSlideUp {
-            from { transform: translateY(130%); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        .install-brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-        .install-logo-frame {
-            position: relative;
-            width: 42px;
-            height: 42px;
-            border-radius: 13px;
-            background: #ffffff;
-            padding: 3px;
-            border: 1.5px solid var(--warm-gold);
-            box-shadow: 0 4px 12px rgba(217, 155, 56, 0.32);
-            flex-shrink: 0;
-        }
-        .install-logo-frame img {
-            width: 100%;
-            height: 100%;
-            border-radius: 10px;
-            object-fit: contain;
-            display: block;
-        }
-        .install-text {
-            font-weight: 900;
-            font-size: 0.9rem;
-            color: #fcf9f4;
-            line-height: 1.25;
-        }
-        .install-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        .install-btn {
-            background: linear-gradient(135deg, var(--warm-gold), var(--accent));
-            color: #ffffff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 12px;
-            font-weight: 900;
-            font-size: 0.82rem;
-            cursor: pointer;
-            box-shadow: 0 4px 14px rgba(217, 155, 56, 0.42);
-            white-space: nowrap;
-            transition: transform 0.15s ease;
-        }
-        .install-btn:active { transform: scale(0.95); }
-        .install-dismiss-btn {
-            background: rgba(252, 249, 244, 0.12);
-            color: #fcf9f4;
-            border: 1px solid rgba(252, 249, 244, 0.22);
-            width: 28px;
-            height: 28px;
-            border-radius: 9px;
-            font-size: 0.78rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
         /* --- Footer وتنسيق ويب تيك + زر اطلب موقعك الآن --- */
         .restaurant-footer {
             padding: 26px 16px;
@@ -1705,6 +1721,23 @@
         </div>
     </div>
 
+    <!-- شريط التثبيت الكريتيف السريع -->
+    <div id="install-bar">
+        <div class="install-main-row">
+            <div class="install-brand-wrap">
+                <div class="install-logo-frame">
+                    <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
+                </div>
+                <span class="install-text">تثبيت الأبليكيشن الآن</span>
+            </div>
+            <div class="install-actions">
+                <button type="button" class="install-btn" id="installActionBtn" onclick="triggerInstall()">تثبيت</button>
+                <button type="button" class="install-dismiss-btn" onclick="dismissInstallBar()" title="إغلاق">✕</button>
+            </div>
+        </div>
+        <div id="installTipLine" class="install-tip-line"></div>
+    </div>
+
     <!-- نافذة اختيار الفرع (جدة / مكة) -->
     <div id="branch-selector-overlay">
         <div class="branch-modal-card">
@@ -1848,20 +1881,6 @@
                     <span class="btn-price-pill" id="detailBtnPrice">0 ريال</span>
                 </button>
             </div>
-        </div>
-    </div>
-
-    <!-- شريط التثبيت الكريتيف السريع -->
-    <div id="install-bar">
-        <div class="install-brand-wrap">
-            <div class="install-logo-frame">
-                <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
-            </div>
-            <span class="install-text">ثبّت الأبليكيشن الآن</span>
-        </div>
-        <div class="install-actions">
-            <button type="button" class="install-btn" id="installActionBtn" onclick="triggerInstall()">تثبيت</button>
-            <button type="button" class="install-dismiss-btn" onclick="dismissInstallBar()" title="إغلاق">✕</button>
         </div>
     </div>
 
@@ -2025,7 +2044,7 @@
         const IMAGES_PATH = "./images/";
         const FIREBASE_DB_URL = 'https://somo-sushi-admin-21a5b-default-rtdb.firebaseio.com';
         const DEFAULT_ADMIN_PASS = '1234';
-        const CACHE_PREFIX = 'basha_misr_menu_v9_';
+        const CACHE_PREFIX = 'basha_misr_menu_v10_';
         const INSTALLED_STORAGE_KEY = 'basha_misr_app_installed_v1';
 
         let currentBranchKey = 'jeddah';
@@ -2047,7 +2066,7 @@
         let secretTapTimer = null;
         let toastTimer = null;
         let swRefreshing = false;
-        let menuReadyForInstallBar = false;
+        let splashFinished = false;
 
         function isAppAlreadyInstalled() {
             const isStandaloneMode =
@@ -2074,7 +2093,7 @@
             const bar = document.getElementById('install-bar');
             if (!bar) return;
 
-            if (!menuReadyForInstallBar || isAppAlreadyInstalled()) {
+            if (!splashFinished || isAppAlreadyInstalled()) {
                 bar.style.display = 'none';
                 return;
             }
@@ -2440,7 +2459,6 @@
             return (!isNaN(val) && val > 0) ? val : 0;
         }
 
-        /* --- السعر الافتراضي هو السعر الأقل لأي صنف متعدد الأسعار (بما في ذلك المحاشي) --- */
         function getDefaultVariant(variants) {
             if (!variants || !variants.length) return { label: '', price: 0 };
             let minVariant = variants[0];
@@ -2539,7 +2557,7 @@
             const counterEl = document.getElementById('loadPercentage');
             const fillEl = document.getElementById('splashProgressFill');
             const startTime = performance.now();
-            const duration = 2200;
+            const duration = 2000;
 
             if (counterEl) counterEl.innerText = '0';
             if (fillEl) fillEl.style.width = '0%';
@@ -2575,11 +2593,14 @@
             await new Promise(resolve => startCreativeCounter(resolve));
 
             document.getElementById('splash-screen').classList.add('splash-hidden');
+            splashFinished = true;
+            refreshInstallBarVisibility();
             openBranchSelector();
         }
 
         function openBranchSelector() {
             document.getElementById('branch-selector-overlay').style.display = 'flex';
+            refreshInstallBarVisibility();
         }
 
         async function selectBranch(branchKey) {
@@ -2597,6 +2618,8 @@
             document.getElementById('cartBranchTitle').innerText = branch.name;
             document.getElementById('branch-selector-overlay').style.display = 'none';
 
+            refreshInstallBarVisibility();
+
             const currentData = branchMenus[branchKey] || loadBranchCacheSync(branchKey);
             menuData = currentData.map(item => {
                 const lowest = getDefaultVariant(item.variants);
@@ -2612,9 +2635,6 @@
 
             renderNav();
             syncFixedLayoutOffset();
-
-            menuReadyForInstallBar = true;
-            refreshInstallBarVisibility();
 
             setTimeout(() => syncFirebaseAdminState(), 250);
 
@@ -2973,7 +2993,7 @@
             }
 
             const variant = (item.selectedVariantIdx >= 0 && item.variants[item.selectedVariantIdx])
-                ? item.variants[item.selectedVariantIdx]
+                ? item.selectedVariantIdx
                 : getDefaultVariant(item.variants);
             const itemNote = document.getElementById('detailItemNotes').value.trim();
             const chosenFlavor = item.supportsFlavorChoice ? (item.selectedFlavor || '') : '';
@@ -2990,7 +3010,7 @@
             if (!item || !isItemAvailable(item.name)) return;
 
             const variant = (item.selectedVariantIdx >= 0 && item.variants[item.selectedVariantIdx])
-                ? item.variants[item.selectedVariantIdx]
+                ? item.selectedVariantIdx
                 : getDefaultVariant(item.variants);
 
             if (item.supportsFlavorChoice) {
@@ -3298,11 +3318,13 @@
                 return;
             }
 
+            const tipEl = document.getElementById('installTipLine');
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS) {
-                showCreativeToast('من سهم المشاركة ⇧ ثم "إضافة إلى الشاشة الرئيسية"', '📲', true);
-            } else {
-                showCreativeToast('من قائمة المتصفح اختر "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية"', '📲', true);
+            if (tipEl) {
+                tipEl.style.display = 'block';
+                tipEl.innerText = isIOS
+                    ? 'اضغط مشاركة (⇧) بالأسفل ثم اختر "إضافة إلى الشاشة الرئيسية"'
+                    : 'افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية"';
             }
         }
 
