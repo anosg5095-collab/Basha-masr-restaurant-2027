@@ -1,6 +1,4 @@
-const STATIC_CACHE = 'basha-misr-static-v9';
-const IMAGE_CACHE = 'basha-misr-images-permanent-v1';
-
+const CACHE_NAME = 'basha-misr-live-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,22 +9,20 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys
-          .filter((key) => key !== STATIC_CACHE && key !== IMAGE_CACHE)
-          .map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('message', (event) => {
@@ -36,49 +32,21 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  if (event.request.method !== 'GET') return;
 
-  const url = new URL(req.url);
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // 1) الصور: Cache First دائم للسرعة القصوى
-  if (req.destination === 'image' || url.pathname.includes('/images/')) {
-    event.respondWith(
-      caches.open(IMAGE_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
-        if (cached) return cached;
-        try {
-          const fresh = await fetch(req);
-          if (fresh && fresh.ok) {
-            cache.put(req, fresh.clone());
-          }
-          return fresh;
-        } catch (err) {
-          return (await cache.match('./images/default.jpg')) || Response.error();
-        }
-      })
-    );
-    return;
-  }
-
-  // 2) بيانات الشيت وFirebase: Network First مع fallback للكاش
-  if (url.hostname.includes('docs.google.com') || url.hostname.includes('firebaseio.com')) {
-    event.respondWith(
-      fetch(req).catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // 3) ملفات التطبيق الأساسية: Network First مع fallback للكاش
+  // الصفحات والملفات والصور تأتي دائماً من الشبكة (GitHub) أولاً لضمان ظهور أي تعديل أو صورة جديدة فوراً
   event.respondWith(
-    fetch(req)
-      .then((fresh) => {
-        if (fresh && fresh.ok && url.origin === self.location.origin) {
-          const copy = fresh.clone();
-          caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
+    fetch(new Request(event.request, { cache: 'no-store' }))
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const cloned = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned)).catch(() => {});
         }
-        return fresh;
+        return networkResponse;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(event.request))
   );
 });

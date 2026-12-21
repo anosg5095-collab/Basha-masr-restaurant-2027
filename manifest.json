@@ -1,7 +1,7 @@
 {
-  "name": "مطعم باشا مصر",
+  "name": "مطعم باشا مصر | من ريحة الحبايب",
   "short_name": "باشا مصر",
-  "description": "من ريحة الحبايب - منيو وطلبات مطعم باشا مصر (جدة ومكة)",
+  "description": "أشهى المأكولات المصرية الأصيلة من مطعم باشا مصر - فرع جدة وفرع مكة",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,13 +12,13 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "images/logoso.png",
+      "src": "./images/logoso.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/logoso.png",
+      "src": "./images/logoso.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
