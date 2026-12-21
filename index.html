@@ -1210,7 +1210,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            z-index: 1500;
+            z-index: 4500;
             box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), 0 0 0 1.8px rgba(217, 155, 56, 0.68);
             border-radius: 999px;
             backdrop-filter: blur(16px);
@@ -1745,8 +1745,9 @@
         window.addEventListener('beforeinstallprompt', function (e) {
             e.preventDefault();
             window.__deferredInstallPrompt = e;
+            var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             var bar = document.getElementById('install-bar');
-            if (bar && localStorage.getItem('basha_misr_app_installed_v1') !== '1') {
+            if (bar && !isStandalone) {
                 bar.style.display = 'flex';
             }
         });
@@ -1934,8 +1935,8 @@
                 <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
             </div>
             <div class="install-text-col">
-                <span class="install-text">ثبّت الآن • باشا مصر</span>
-                <span class="install-sub">أسرع طلب على موبايلك ✨</span>
+                <span class="install-text">ثبّت الابلكيشن الآن</span>
+                <span class="install-sub">تثبيت فوري على موبايلك ✨</span>
             </div>
         </div>
         <div class="install-actions">
@@ -2655,6 +2656,7 @@
 
         async function initApp() {
             syncFixedLayoutOffset();
+            syncInstallBarState();
 
             const cachedJeddah = loadBranchCacheSync('jeddah');
             const cachedMakkah = loadBranchCacheSync('makkah');
@@ -3325,11 +3327,7 @@
                 try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
                 return true;
             }
-            try {
-                return localStorage.getItem(INSTALLED_STORAGE_KEY) === '1';
-            } catch (e) {
-                return false;
-            }
+            return false;
         }
 
         function dismissInstallBar() {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'basha-misr-live-v5';
+const CACHE_NAME = 'basha-misr-live-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
