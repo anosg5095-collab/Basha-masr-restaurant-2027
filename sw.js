@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'basha-misr-static-v8';
+const STATIC_CACHE = 'basha-misr-static-v9';
 const IMAGE_CACHE = 'basha-misr-images-permanent-v1';
 
 const CORE_ASSETS = [

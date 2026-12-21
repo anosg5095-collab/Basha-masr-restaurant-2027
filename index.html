@@ -1582,13 +1582,16 @@
         const DEFAULT_ADMIN_PASS = '1234';
         const CACHE_PREFIX = 'basha_misr_menu_v7_';
         const IMAGE_CACHE_NAME = 'basha-misr-images-permanent-v1';
+        const INSTALL_STATE_KEY = 'basha_misr_installed_flag_v1';
 
         let currentBranchKey = 'jeddah';
         let branchMenus = { jeddah: [], makkah: [] };
         let menuData = [];
         let cart = [];
         let currentTotal = 0;
-        let deferredPrompt;
+        let deferredPrompt = window.__deferredInstallPrompt || null;
+        let installPromptWaiters = [];
+        let isInstallingNow = false;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
         let activeDetailItemId = null;
@@ -2773,9 +2776,37 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA تثبيت فوري --- */
+        /* --- PWA تثبيت فوري بدون تعليق --- */
         function dismissInstallBar() {
             document.getElementById('install-bar').style.display = 'none';
+        }
+
+        function resolveInstallWaiters(promptEvent) {
+            while (installPromptWaiters.length) {
+                const resolve = installPromptWaiters.shift();
+                resolve(promptEvent);
+            }
+        }
+
+        function waitForInstallPrompt(timeoutMs = 2500) {
+            if (deferredPrompt) return Promise.resolve(deferredPrompt);
+            if (window.__deferredInstallPrompt) {
+                deferredPrompt = window.__deferredInstallPrompt;
+                return Promise.resolve(deferredPrompt);
+            }
+            return new Promise((resolve) => {
+                const timer = setTimeout(() => {
+                    const idx = installPromptWaiters.indexOf(wrapped);
+                    if (idx > -1) installPromptWaiters.splice(idx, 1);
+                    resolve(null);
+                }, timeoutMs);
+
+                function wrapped(evt) {
+                    clearTimeout(timer);
+                    resolve(evt);
+                }
+                installPromptWaiters.push(wrapped);
+            });
         }
 
         function refreshInstallBarUI() {
@@ -2789,32 +2820,37 @@
 
             if (isStandalone) {
                 bar.style.display = 'none';
+                try { localStorage.setItem(INSTALL_STATE_KEY, '1'); } catch (e) {}
                 return;
             }
 
-            if (deferredPrompt) {
+            const hasPrompt = Boolean(deferredPrompt || window.__deferredInstallPrompt);
+            const wasInstalledBefore = (() => {
+                try { return localStorage.getItem(INSTALL_STATE_KEY) === '1'; } catch (e) { return false; }
+            })();
+
+            if (hasPrompt) {
                 titleEl.innerText = 'ثبّت تطبيق باشا مصر الآن';
                 subEl.innerText = 'تثبيت فوري بضغطة واحدة ✨';
                 btnEl.innerText = '⬇ تثبيت';
                 bar.style.display = 'flex';
             } else if (isIOS) {
                 titleEl.innerText = 'ثبّت باشا مصر على الأيفون';
-                subEl.innerText = 'اضغط للتثبيت على الشاشة الرئيسية';
+                subEl.innerText = 'إضافة سريعة للشاشة الرئيسية';
                 btnEl.innerText = '📲 تثبيت';
                 bar.style.display = 'flex';
-            } else {
+            } else if (wasInstalledBefore) {
+                titleEl.innerText = 'تطبيق باشا مصر جاهز';
+                subEl.innerText = 'اضغط لإعادة إظهار نافذة التثبيت';
+                btnEl.innerText = '⬇ تثبيت';
                 bar.style.display = 'flex';
+            } else {
+                bar.style.display = 'none';
             }
         }
 
         function initPWA() {
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.addEventListener('controllerchange', () => {
-                    if (swRefreshing) return;
-                    swRefreshing = true;
-                    window.location.reload();
-                });
-
                 navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
                     reg.update().catch(() => {});
                     if (reg.waiting) {
@@ -2838,42 +2874,72 @@
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
+            window.__deferredInstallPrompt = e;
             refreshInstallBarUI();
+            resolveInstallWaiters(e);
         });
 
         async function triggerInstall() {
+            if (isInstallingNow) return;
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             const btnEl = document.getElementById('installActionBtn');
 
-            if (deferredPrompt) {
-                try {
-                    btnEl.classList.add('installing');
-                    btnEl.innerText = '⏳...';
-                    deferredPrompt.prompt();
-                    const choiceResult = await deferredPrompt.userChoice;
-                    if (choiceResult.outcome === 'accepted') {
-                        document.getElementById('install-bar').style.display = 'none';
-                        showCreativeToast('تم تثبيت التطبيق بنجاح ✓', '🎉');
-                    } else {
-                        btnEl.innerText = '⬇ تثبيت';
-                    }
-                } catch (err) {
-                    btnEl.innerText = '⬇ تثبيت';
-                } finally {
-                    btnEl.classList.remove('installing');
-                    deferredPrompt = null;
-                }
-            } else if (isIOS) {
+            if (isIOS) {
                 document.getElementById('iosPopup').style.display = 'flex';
-            } else {
-                showCreativeToast('افتح من قائمة المتصفح ← تثبيت التطبيق', '📲');
+                return;
+            }
+
+            isInstallingNow = true;
+            const prevText = btnEl.innerText;
+            btnEl.classList.add('installing');
+            btnEl.innerText = '⏳...';
+
+            try {
+                let promptEvent = deferredPrompt || window.__deferredInstallPrompt;
+                if (!promptEvent) {
+                    promptEvent = await waitForInstallPrompt(2200);
+                }
+
+                if (!promptEvent || typeof promptEvent.prompt !== 'function') {
+                    showCreativeToast('جاري تجهيز التثبيت، حاول مرة أخرى', '⏳');
+                    return;
+                }
+
+                await promptEvent.prompt();
+                const choiceResult = await promptEvent.userChoice;
+
+                deferredPrompt = null;
+                window.__deferredInstallPrompt = null;
+
+                if (choiceResult && choiceResult.outcome === 'accepted') {
+                    try { localStorage.setItem(INSTALL_STATE_KEY, '1'); } catch (e) {}
+                    document.getElementById('install-bar').style.display = 'none';
+                    showCreativeToast('تم تثبيت التطبيق بنجاح ✓', '🎉');
+                } else {
+                    refreshInstallBarUI();
+                }
+            } catch (err) {
+                deferredPrompt = null;
+                window.__deferredInstallPrompt = null;
+                refreshInstallBarUI();
+            } finally {
+                isInstallingNow = false;
+                btnEl.classList.remove('installing');
+                if (btnEl.innerText === '⏳...') btnEl.innerText = prevText || '⬇ تثبيت';
             }
         }
 
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
+            window.__deferredInstallPrompt = null;
+            isInstallingNow = false;
+            try { localStorage.setItem(INSTALL_STATE_KEY, '1'); } catch (e) {}
             document.getElementById('install-bar').style.display = 'none';
             showCreativeToast('تم تثبيت باشا مصر ✓', '🎉');
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) refreshInstallBarUI();
         });
 
         initApp();
