@@ -65,7 +65,7 @@
             line-height: 1.5;
             overflow-x: hidden;
             padding-top: var(--top-fixed-height);
-            padding-bottom: 85px;
+            padding-bottom: 96px;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
@@ -1195,48 +1195,54 @@
             transition: all 0.65s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
-        /* --- شريط التثبيت الكريتيف باللوجو --- */
+        /* --- أيقونة التثبيت الكريتيف الثابتة من تحت أول ما الويب سايت يفتح --- */
         #install-bar {
             position: fixed;
-            bottom: 10px;
-            left: 12px;
-            right: 12px;
-            max-width: 560px;
+            bottom: 12px;
+            left: 14px;
+            right: 14px;
+            max-width: 440px;
             margin: 0 auto;
-            background: linear-gradient(135deg, #2a1c14 0%, #3d271a 100%);
+            background: linear-gradient(135deg, #241710 0%, #3d2618 55%, #5c3715 100%);
             color: #fcf9f4;
-            padding: 10px 12px;
-            display: none;
+            padding: 7px 9px 7px 14px;
+            display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
             z-index: 1500;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
-            border-radius: 20px;
-            border: 1.5px solid rgba(217, 155, 56, 0.55);
-            backdrop-filter: blur(10px);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38), 0 0 0 1.5px rgba(217, 155, 56, 0.55);
+            border-radius: 999px;
+            backdrop-filter: blur(14px);
+            animation: installFloat 3s ease-in-out infinite;
+        }
+        @keyframes installFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
         }
         .install-brand-wrap {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
             min-width: 0;
+            cursor: pointer;
+            flex: 1;
         }
         .install-logo-frame {
             position: relative;
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
             background: #ffffff;
-            padding: 3px;
+            padding: 2px;
             border: 1.5px solid var(--warm-gold);
-            box-shadow: 0 4px 12px rgba(217, 155, 56, 0.3);
+            box-shadow: 0 0 14px rgba(217, 155, 56, 0.45);
             flex-shrink: 0;
         }
         .install-logo-frame img {
             width: 100%;
             height: 100%;
-            border-radius: 11px;
+            border-radius: 50%;
             object-fit: contain;
             display: block;
         }
@@ -1247,43 +1253,48 @@
         }
         .install-text {
             font-weight: 900;
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             color: #fcf9f4;
-            line-height: 1.25;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .install-sub {
-            font-size: 0.7rem;
+            font-size: 0.67rem;
             font-weight: 700;
             color: var(--warm-gold);
-            line-height: 1.25;
-            margin-top: 2px;
+            line-height: 1.2;
+            white-space: nowrap;
         }
         .install-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             flex-shrink: 0;
         }
         .install-btn {
-            background: linear-gradient(135deg, var(--accent), var(--warm-gold));
-            color: #ffffff;
+            background: linear-gradient(135deg, var(--warm-gold), var(--accent));
+            color: #1f140d;
             border: none;
-            padding: 8px 14px;
-            border-radius: 12px;
+            padding: 7px 14px;
+            border-radius: 999px;
             font-weight: 900;
-            font-size: 0.8rem;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(184, 116, 36, 0.35);
-            white-space: nowrap;
-        }
-        .install-dismiss-btn {
-            background: rgba(252, 249, 244, 0.12);
-            color: #fcf9f4;
-            border: 1px solid rgba(252, 249, 244, 0.2);
-            width: 28px;
-            height: 28px;
-            border-radius: 9px;
             font-size: 0.78rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(217, 155, 56, 0.42);
+            white-space: nowrap;
+            transition: transform 0.16s ease;
+        }
+        .install-btn:active { transform: scale(0.94); }
+        .install-dismiss-btn {
+            background: rgba(252, 249, 244, 0.14);
+            color: #fcf9f4;
+            border: 1px solid rgba(252, 249, 244, 0.22);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-size: 0.72rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
@@ -1898,19 +1909,19 @@
         </div>
     </div>
 
-    <!-- شريط التثبيت الذكي الكريتيف -->
+    <!-- أيقونة التثبيت الكريتيف الثابتة في أسفل الشاشة -->
     <div id="install-bar">
-        <div class="install-brand-wrap">
+        <div class="install-brand-wrap" onclick="triggerInstall()">
             <div class="install-logo-frame">
                 <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
             </div>
             <div class="install-text-col">
-                <span class="install-text">ثبّت تطبيق مطعم باشا مصر الآن</span>
-                <span class="install-sub">وصول أسرع • تحديثات فورية تلقائية ✨</span>
+                <span class="install-text">ثبّت الأبلكيشن الآن</span>
+                <span class="install-sub">تثبيت فوري بضغطة ✨</span>
             </div>
         </div>
         <div class="install-actions">
-            <button type="button" class="install-btn" onclick="triggerInstall()">تثبيت</button>
+            <button type="button" class="install-btn" id="installActionBtn" onclick="triggerInstall()">تثبيت</button>
             <button type="button" class="install-dismiss-btn" onclick="dismissInstallBar()" title="إغلاق">✕</button>
         </div>
     </div>
@@ -2511,14 +2522,10 @@
             return (!isNaN(val) && val > 0) ? val : 0;
         }
 
-        /* --- السعر الافتراضي للمشويات (نفر) بدلاً من كيلو --- */
+        /* --- السعر الافتراضي لأي صنف متعدد الأسعار (بما فيه المحاشي) = أقل سعر --- */
         function getMediumPriceVariant(variants) {
             if (!variants.length) return { label: '', price: 0 };
-            const nafarVariant = variants.find(v => v.label.includes('نفر'));
-            if (nafarVariant) return nafarVariant;
-            const mediumVariant = variants.find(v => v.label.includes('وسط'));
-            if (mediumVariant) return mediumVariant;
-            return variants[Math.floor((variants.length - 1) / 2)];
+            return variants.reduce((lowest, current) => current.price < lowest.price ? current : lowest, variants[0]);
         }
 
         function mapRowsToMenu(parsedRows) {
@@ -3294,12 +3301,25 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA --- */
+        /* --- PWA تثبيت فوري --- */
         function dismissInstallBar() {
             document.getElementById('install-bar').style.display = 'none';
         }
 
+        function syncInstallBarState() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            const bar = document.getElementById('install-bar');
+            if (!bar) return;
+            if (isStandalone) {
+                bar.style.display = 'none';
+            } else {
+                bar.style.display = 'flex';
+            }
+        }
+
         function initPWA() {
+            syncInstallBarState();
+
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.addEventListener('controllerchange', () => {
                     if (swRefreshing) return;
@@ -3325,38 +3345,54 @@
                     });
                 }).catch(err => console.log('SW registration failed:', err));
             }
-
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-
-            if (!isStandalone && isIOS) {
-                document.getElementById('install-bar').style.display = 'flex';
-            }
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            document.getElementById('install-bar').style.display = 'flex';
+            syncInstallBarState();
         });
 
-        function triggerInstall() {
+        async function triggerInstall() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            if (isStandalone) {
+                document.getElementById('install-bar').style.display = 'none';
+                return;
+            }
+
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const choiceResult = await deferredPrompt.userChoice.catch(() => null);
+                if (choiceResult && choiceResult.outcome === 'accepted') {
+                    document.getElementById('install-bar').style.display = 'none';
+                    showCreativeToast('جاري تثبيت التطبيق ✓', '📲');
+                }
+                deferredPrompt = null;
+                return;
+            }
+
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             if (isIOS) {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'مطعم باشا مصر',
+                            url: window.location.href
+                        });
+                        return;
+                    } catch (err) {}
+                }
                 document.getElementById('iosPopup').style.display = 'flex';
-            } else if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        document.getElementById('install-bar').style.display = 'none';
-                    }
-                    deferredPrompt = null;
-                });
+                return;
             }
+
+            showCreativeToast('جاري تجهيز التثبيت...', '📲');
         }
 
         window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
             document.getElementById('install-bar').style.display = 'none';
+            showCreativeToast('تم تثبيت التطبيق بنجاح ✓', '🎉');
         });
 
         initApp();
