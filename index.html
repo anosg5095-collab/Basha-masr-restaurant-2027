@@ -73,7 +73,7 @@
             position: fixed;
             inset: 0;
             background: radial-gradient(circle at center, #fcf9f4 0%, #efe5d5 100%);
-            z-index: 20000;
+            z-index: 200000;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -217,7 +217,7 @@
             border-radius: 15px;
             font-size: 0.76rem;
             font-weight: 800;
-            z-index: 15000;
+            z-index: 150000;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -260,7 +260,7 @@
             flex-shrink: 0;
         }
 
-        /* --- شريط التثبيت الكريتيف السريع (أعلى من كل الطبقات بعد شاشة التحميل) --- */
+        /* --- شريط التثبيت الكريتيف السريع --- */
         #install-bar {
             position: fixed;
             bottom: 12px;
@@ -274,11 +274,14 @@
             display: none;
             flex-direction: column;
             gap: 6px;
-            z-index: 12000;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+            z-index: 99999;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
             border-radius: 20px;
-            border: 1.5px solid rgba(217, 155, 56, 0.78);
+            border: 1.5px solid rgba(217, 155, 56, 0.85);
             animation: installSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #install-bar.visible-bar {
+            display: flex !important;
         }
         @keyframes installSlideUp {
             from { transform: translateY(130%); opacity: 0; }
@@ -2044,8 +2047,7 @@
         const IMAGES_PATH = "./images/";
         const FIREBASE_DB_URL = 'https://somo-sushi-admin-21a5b-default-rtdb.firebaseio.com';
         const DEFAULT_ADMIN_PASS = '1234';
-        const CACHE_PREFIX = 'basha_misr_menu_v10_';
-        const INSTALLED_STORAGE_KEY = 'basha_misr_app_installed_v1';
+        const CACHE_PREFIX = 'basha_misr_menu_v11_';
 
         let currentBranchKey = 'jeddah';
         let branchMenus = { jeddah: [], makkah: [] };
@@ -2067,37 +2069,28 @@
         let toastTimer = null;
         let swRefreshing = false;
         let splashFinished = false;
+        let installBarDismissed = false;
 
-        function isAppAlreadyInstalled() {
-            const isStandaloneMode =
+        function isRunningStandalone() {
+            return (
                 window.matchMedia('(display-mode: standalone)').matches ||
                 window.matchMedia('(display-mode: fullscreen)').matches ||
                 window.navigator.standalone === true ||
-                document.referrer.startsWith('android-app://');
-
-            if (isStandaloneMode) {
-                try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
-                return true;
-            }
-
-            try {
-                if (localStorage.getItem(INSTALLED_STORAGE_KEY) === '1') {
-                    return true;
-                }
-            } catch (e) {}
-
-            return false;
+                document.referrer.startsWith('android-app://')
+            );
         }
 
         function refreshInstallBarVisibility() {
             const bar = document.getElementById('install-bar');
             if (!bar) return;
 
-            if (!splashFinished || isAppAlreadyInstalled()) {
+            if (!splashFinished || installBarDismissed || isRunningStandalone()) {
+                bar.classList.remove('visible-bar');
                 bar.style.display = 'none';
                 return;
             }
 
+            bar.classList.add('visible-bar');
             bar.style.display = 'flex';
         }
 
@@ -2581,7 +2574,6 @@
 
         async function initApp() {
             syncFixedLayoutOffset();
-            isAppAlreadyInstalled();
 
             loadBranchCacheSync('jeddah');
             loadBranchCacheSync('makkah');
@@ -3248,7 +3240,8 @@
 
         /* --- PWA والتثبيت السريع والتحديثات التلقائية من GitHub --- */
         function dismissInstallBar() {
-            document.getElementById('install-bar').style.display = 'none';
+            installBarDismissed = true;
+            refreshInstallBarVisibility();
         }
 
         function initPWA() {
@@ -3296,14 +3289,12 @@
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            if (!isAppAlreadyInstalled()) {
-                refreshInstallBarVisibility();
-            }
+            refreshInstallBarVisibility();
         });
 
         async function triggerInstall() {
-            if (isAppAlreadyInstalled()) {
-                document.getElementById('install-bar').style.display = 'none';
+            if (isRunningStandalone()) {
+                dismissInstallBar();
                 return;
             }
 
@@ -3311,8 +3302,7 @@
                 deferredPrompt.prompt();
                 const choiceResult = await deferredPrompt.userChoice;
                 if (choiceResult && choiceResult.outcome === 'accepted') {
-                    try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
-                    document.getElementById('install-bar').style.display = 'none';
+                    dismissInstallBar();
                 }
                 deferredPrompt = null;
                 return;
@@ -3329,9 +3319,8 @@
         }
 
         window.addEventListener('appinstalled', () => {
-            try { localStorage.setItem(INSTALLED_STORAGE_KEY, '1'); } catch (e) {}
             deferredPrompt = null;
-            document.getElementById('install-bar').style.display = 'none';
+            dismissInstallBar();
             showCreativeToast('تم تثبيت تطبيق باشا مصر ✓', '🎉');
         });
 
