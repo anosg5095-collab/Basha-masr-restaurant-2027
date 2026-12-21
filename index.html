@@ -5,13 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مطعم باشا مصر | من ريحة الحبايب</title>
     
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#b87424">
     
     <!-- وسم الأيفون والـ iOS لتشغيله كتطبيق كامل -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="باشا مصر">
-    <link rel="apple-touch-icon" href="images/logoso.png">
+    <link rel="apple-touch-icon" href="./images/logoso.png">
+
+    <script>
+        window.__deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__deferredInstallPrompt = e;
+            window.dispatchEvent(new CustomEvent('pwa:prompt-ready'));
+        });
+    </script>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -742,7 +752,6 @@
             min-width: 0;
         }
 
-        /* الاسم في اليمين والسعر الواحد في أقصى الشمال */
         .food-top-row {
             display: flex;
             justify-content: space-between;
@@ -780,7 +789,6 @@
             overflow: hidden;
         }
 
-        /* الأحجام بدون سعر بجانبها + ملحوظة اختيار الحجم */
         .variants-section {
             margin-bottom: 7px;
         }
@@ -831,7 +839,6 @@
         }
         body.dark-mode .size-helper-note.chosen { color: #66bb6a; }
 
-        /* شريط أسفل الكارت منسق */
         .card-bottom-bar {
             display: flex;
             align-items: center;
@@ -1728,7 +1735,7 @@
             <div class="splash-ring-wrap">
                 <div class="splash-ring"></div>
                 <div class="splash-ring-inner"></div>
-                <img src="images/logoso.png" onerror="this.src='images/default.jpg'" class="loader-logo-big" alt="مطعم باشا مصر" loading="eager" decoding="async" fetchpriority="high">
+                <img src="./images/logoso.png" onerror="this.src='./images/default.jpg'" class="loader-logo-big" alt="مطعم باشا مصر" loading="eager" decoding="async" fetchpriority="high">
             </div>
             <h1 class="loader-text">مطعم <span>باشا مصر</span></h1>
             <div class="loader-slogan-badge">من ريحة الحبايب ✨</div>
@@ -1740,7 +1747,7 @@
     <!-- نافذة اختيار الفرع (جدة / مكة) -->
     <div id="branch-selector-overlay">
         <div class="branch-modal-card">
-            <img src="images/logoso.png" onerror="this.src='images/default.jpg'" class="branch-modal-logo" alt="باشا مصر">
+            <img src="./images/logoso.png" onerror="this.src='./images/default.jpg'" class="branch-modal-logo" alt="باشا مصر">
             <h2 class="branch-modal-title">أهلاً بك في مطعم باشا مصر</h2>
             <p class="branch-modal-sub">اختر الفرع الأقرب إليك لتصفح المنيو والطلب فوراً ✨</p>
             
@@ -1780,7 +1787,7 @@
             <div class="brand-center-box">
                 <div class="header-logo-tap" onclick="handleBrandSecretTap()">
                     <div class="header-logo-container">
-                        <img src="images/logoso.png" onerror="this.src='images/default.jpg'" class="header-logo" alt="مطعم باشا مصر" loading="eager" decoding="async" fetchpriority="high">
+                        <img src="./images/logoso.png" onerror="this.src='./images/default.jpg'" class="header-logo" alt="مطعم باشا مصر" loading="eager" decoding="async" fetchpriority="high">
                     </div>
                     <div class="brand-wordmark">باشا <em>مصر</em></div>
                 </div>
@@ -1835,7 +1842,7 @@
         <div class="item-detail-sheet">
             <div class="detail-hero-wrap">
                 <button type="button" class="detail-close-btn" onclick="closeItemDetail()" title="رجوع">✕</button>
-                <img id="detailItemImg" src="images/default.jpg" onerror="this.src='images/default.jpg'" alt="" loading="eager" decoding="async">
+                <img id="detailItemImg" src="./images/default.jpg" onerror="this.src='./images/default.jpg'" alt="" loading="eager" decoding="async">
                 <div class="detail-hero-gradient"></div>
                 <span class="detail-cat-badge" id="detailItemCat">القسم</span>
             </div>
@@ -1887,7 +1894,7 @@
     <div id="install-bar">
         <div class="install-brand-wrap" onclick="triggerInstall()">
             <div class="install-logo-frame">
-                <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
+                <img src="./images/logoso.png" onerror="this.src='./images/default.jpg'" alt="باشا مصر">
             </div>
             <div class="install-text-col">
                 <span class="install-text">ثبّت الآن</span>
@@ -1984,7 +1991,7 @@
     <div class="modal center-modal" id="adminLoginModal" onclick="if(event.target==this) closeAdminLogin()">
         <div class="modal-content admin-modal-surface login-box">
             <h2 style="font-size:1.18rem; font-weight:900; color:var(--main-text);">تسجيل دخول الإدارة</h2>
-            <img src="images/logoso.png" onerror="this.src='images/default.jpg'" class="login-badge-logo" alt="باشا مصر">
+            <img src="./images/logoso.png" onerror="this.src='./images/default.jpg'" class="login-badge-logo" alt="باشا مصر">
             <p style="font-size:0.82rem; color:var(--desc-text); font-weight:700;">أدخل كلمة السر للتحكم في الأصناف واستقبال الطلبات</p>
             <input type="password" id="adminPassInput" class="login-input" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminLogin()">
             <div class="login-actions">
@@ -2068,7 +2075,7 @@
         let menuData = [];
         let cart = [];
         let currentTotal = 0;
-        let deferredPrompt = null;
+        let deferredPrompt = window.__deferredInstallPrompt || null;
         let installPromptResolver = null;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
@@ -2489,7 +2496,6 @@
             return (!isNaN(val) && val > 0) ? val : 0;
         }
 
-        /* --- السعر الافتراضي الأقل لأي صنف له أكثر من سعر (بما في ذلك المحاشي) --- */
         function getLowestPriceVariant(variants) {
             if (!variants.length) return { label: '', price: 0 };
             return variants.reduce((minVar, currVar) =>
@@ -2578,7 +2584,6 @@
             return branchMenus[branchKey];
         }
 
-        /* --- حركة خطية منتظمة لمدة 3 ثوانٍ بالضبط كما كانت --- */
         function startCreativeCounter(onComplete) {
             const counterEl = document.getElementById('loadPercentage');
             const fillEl = document.getElementById('splashProgressFill');
@@ -2852,7 +2857,6 @@
             document.getElementById('menuList').innerHTML = headerHtml + cardsHtml;
         }
 
-        /* --- اختيار حار أو عادي لكل صنف بشكل مستقل تماماً --- */
         function openFlavorPicker(item, variant, btn, x, y) {
             pendingFlavorOrder = { item, variant, btn, x, y };
             document.getElementById('flavorPickerTitle').innerText = item.name;
@@ -2879,7 +2883,6 @@
             }
         }
 
-        /* --- صفحة تفاصيل الصنف الداخلية --- */
         function openItemDetail(itemId) {
             const item = menuData.find(i => i.id === itemId);
             if (!item) return;
@@ -3019,7 +3022,6 @@
             showCreativeToast(`تمت إضافة "${item.name}" ✓`, '🛒');
         }
 
-        /* --- الإضافة للسلة من الكارت مباشرة --- */
         function addToCartFromCard(e, btn, itemId) {
             e.stopPropagation();
             const item = menuData.find(i => i.id === itemId);
@@ -3270,7 +3272,7 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA تثبيت فوري بدون أي خطوات --- */
+        /* --- PWA تثبيت فوري ومتوافق مع GitHub Pages و Vercel و Chrome --- */
         function isStandaloneMode() {
             return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         }
@@ -3292,6 +3294,20 @@
         function initPWA() {
             syncInstallBarVisibility();
 
+            if (window.__deferredInstallPrompt) {
+                deferredPrompt = window.__deferredInstallPrompt;
+            }
+
+            window.addEventListener('pwa:prompt-ready', () => {
+                deferredPrompt = window.__deferredInstallPrompt;
+                syncInstallBarVisibility();
+                if (typeof installPromptResolver === 'function') {
+                    const resolve = installPromptResolver;
+                    installPromptResolver = null;
+                    resolve(deferredPrompt);
+                }
+            });
+
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.addEventListener('controllerchange', () => {
                     if (swRefreshing) return;
@@ -3299,7 +3315,7 @@
                     window.location.reload();
                 });
 
-                navigator.serviceWorker.register('sw.js').then(reg => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => {
                     reg.update().catch(() => {});
 
                     if (reg.waiting) {
@@ -3322,6 +3338,7 @@
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
+            window.__deferredInstallPrompt = e;
             syncInstallBarVisibility();
             if (typeof installPromptResolver === 'function') {
                 const resolve = installPromptResolver;
@@ -3330,8 +3347,9 @@
             }
         });
 
-        function waitForInstallPrompt(timeoutMs = 1800) {
-            if (deferredPrompt) return Promise.resolve(deferredPrompt);
+        function waitForInstallPrompt(timeoutMs = 1200) {
+            const promptNow = deferredPrompt || window.__deferredInstallPrompt;
+            if (promptNow) return Promise.resolve(promptNow);
             return new Promise((resolve) => {
                 const timer = setTimeout(() => {
                     installPromptResolver = null;
@@ -3350,23 +3368,24 @@
                 return;
             }
 
-            const promptEvent = await waitForInstallPrompt(1800);
-            if (promptEvent) {
+            const promptEvent = await waitForInstallPrompt(1200);
+            if (promptEvent && typeof promptEvent.prompt === 'function') {
                 try {
-                    promptEvent.prompt();
+                    await promptEvent.prompt();
                     const choiceResult = await promptEvent.userChoice;
                     if (choiceResult && choiceResult.outcome === 'accepted') {
                         document.getElementById('install-bar').classList.add('installed-hidden');
                     }
                     deferredPrompt = null;
+                    window.__deferredInstallPrompt = null;
                     return;
                 } catch (err) {
                     deferredPrompt = null;
+                    window.__deferredInstallPrompt = null;
                 }
             }
 
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS && typeof navigator.share === 'function') {
+            if (typeof navigator.share === 'function') {
                 try {
                     await navigator.share({
                         title: 'مطعم باشا مصر',
@@ -3378,6 +3397,7 @@
 
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
+            window.__deferredInstallPrompt = null;
             document.getElementById('install-bar').classList.add('installed-hidden');
         });
 

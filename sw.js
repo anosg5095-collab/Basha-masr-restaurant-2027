@@ -1,5 +1,5 @@
-const CACHE_NAME = 'basha-misr-live-v8';
-const STATIC_ASSETS = [
+const CACHE_NAME = 'basha-misr-pwa-v8';
+const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
@@ -8,22 +8,29 @@ const STATIC_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch(() => {});
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME && !key.startsWith('basha-misr-images-'))
+          .map((key) => caches.delete(key))
+      )
+    )
   );
+  self.clients.claim();
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -32,39 +39,37 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // عدم التدخل في طلبات Firebase أو Google Sheets CSV حتى تكون حية 100%
-  if (
-    url.hostname.includes('firebaseio.com') ||
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('docs.google.com')
-  ) {
+  // عدم اعتراض طلبات Firebase أو Google Sheets CSV
+  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('docs.google.com')) {
     return;
   }
 
-  // لأي صفحة أو ملف HTML أو كود: حاول دائماً جلب الأحدث من الشبكة أولاً
-  if (req.mode === 'navigate' || req.destination === 'document' || url.pathname.endsWith('.html')) {
+  // نفس النطاق فقط لضمان توافق GitHub Pages و Vercel
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(new Request(req, { cache: 'no-store' }))
-        .then((networkRes) => {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          return networkRes;
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+        .catch(() => caches.match('./index.html') || caches.match('./'))
     );
     return;
   }
 
-  // للصور والملفات الثابتة: جلب الأحدث مع الاحتفاظ بنسخة احتياطية عند انقطاع النت
   event.respondWith(
-    fetch(req)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200) {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
-        return networkRes;
-      })
-      .catch(() => caches.match(req))
+        return res;
+      });
+    })
   );
 });
