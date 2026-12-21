@@ -1,4 +1,4 @@
-const CACHE_NAME = 'basha-misr-live-v2';
+const CACHE_NAME = 'basha-misr-fast-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -37,9 +37,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // الصفحات والملفات والصور تأتي دائماً من الشبكة (GitHub) أولاً لضمان ظهور أي تعديل أو صورة جديدة فوراً
+  // للصفحات والملفات الأساسية: الشبكة أولاً مع تحديث الكاش، وللصور: كاش سريع مع تحديث خلفي من GitHub
+  const isImage = /\.(png|jpe?g|webp|gif|svg)$/i.test(url.pathname);
+
+  if (isImage) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(event.request);
+        const networkFetch = fetch(event.request).then((res) => {
+          if (res && res.status === 200) {
+            cache.put(event.request, res.clone()).catch(() => {});
+          }
+          return res;
+        }).catch(() => null);
+
+        return cached || networkFetch || caches.match('./images/default.jpg');
+      })
+    );
+    return;
+  }
+
   event.respondWith(
-    fetch(new Request(event.request, { cache: 'no-store' }))
+    fetch(event.request)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const cloned = networkResponse.clone();
