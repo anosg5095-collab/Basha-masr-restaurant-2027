@@ -205,7 +205,7 @@
             pointer-events: none;
         }
 
-        /* --- نوتيفيكيشن صغيرة وبسيطة مع اهتزاز واضح بعيداً عن اللوجو --- */
+        /* --- نوتيفيكيشن صغيرة وبسيطة --- */
         .creative-toast {
             position: fixed;
             top: 12px;
@@ -1272,7 +1272,7 @@
             font-size: 0.85rem;
         }
 
-        /* نافذة إرشاد الأيفون */
+        /* نافذة إرشاد الأيفون فقط */
         .ios-popup {
             position: fixed;
             top: 0;
@@ -1317,7 +1317,7 @@
             font-weight: 800;
         }
 
-        /* --- Footer وتنسيق ويب تيك + زر اطلب موقعك الآن --- */
+        /* --- Footer --- */
         .restaurant-footer {
             padding: 26px 16px;
             text-align: center;
@@ -1903,21 +1903,21 @@
             <span class="install-text">📱 تثبيت ابلكيشن مطعم باشا مصر الآن</span>
         </div>
         <div class="install-actions">
-            <button type="button" class="install-btn" onclick="triggerInstall()">تثبيت</button>
+            <button type="button" class="install-btn" id="installActionBtn" onclick="triggerInstall()">تثبيت</button>
             <button type="button" class="install-close-btn" onclick="dismissInstallBar()" title="إخفاء">✕</button>
         </div>
     </div>
 
-    <!-- منبثقة إرشاد الأيفون / المتصفح -->
+    <!-- منبثقة إرشاد الأيفون فقط -->
     <div id="iosPopup" class="ios-popup" onclick="if(event.target==this) this.style.display='none'">
         <div class="ios-content">
-            <h3 id="iosPopupTitle">تثبيت تطبيق باشا مصر</h3>
+            <h3 id="iosPopupTitle">تثبيت تطبيق باشا مصر للأيفون</h3>
             <p id="iosPopupText">اضغط على زر المشاركة السفلي <span style="font-size:1.2rem;">⇧</span> في متصفح Safari، ثم اختر <b>"إضافة إلى الشاشة الرئيسية ➕"</b>.</p>
             <button type="button" class="ios-close" onclick="document.getElementById('iosPopup').style.display='none'">حسناً</button>
         </div>
     </div>
 
-    <!-- الفوتر وعنوان الفرع + ويب تيك + زر واتساب -->
+    <!-- الفوتر -->
     <footer class="restaurant-footer">
         <div class="footer-card-box">
             <div class="footer-title">مطعم باشا مصر • <span id="footerBranchName">فرع جدة</span></div>
@@ -2085,7 +2085,8 @@
         let menuData = [];
         let cart = [];
         let currentTotal = 0;
-        let deferredPrompt;
+        let deferredPrompt = null;
+        let pendingPromptResolvers = [];
         let installBarDismissed = false;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
@@ -2128,7 +2129,7 @@
                 .replace(/^_+|_+$/g, '') || 'item';
         }
 
-        /* --- تخزين الصور الدائم في Cache API للسرعة القصوى حتى بعد مرور سنين --- */
+        /* --- تخزين الصور الدائم في Cache API --- */
         async function permanentlyCacheImages(urls) {
             if (!('caches' in window)) return;
             try {
@@ -2174,7 +2175,7 @@
             }
         }
 
-        /* --- أي حواوشي أو صنف فيه حار/عادي يظهر له اختيارين (حار أو عادي) --- */
+        /* --- أي حواوشي أو صنف فيه حار/عادي --- */
         function parseFlavorAndCleanName(rawName, rawDesc, rawCat) {
             const combined = `${rawName || ''} ${rawDesc || ''} ${rawCat || ''}`;
             const isHawawshi = /حواوشي/i.test(combined);
@@ -2189,10 +2190,7 @@
 
             if (!cleanName) cleanName = String(rawName || '').trim();
 
-            return {
-                cleanName,
-                supportsFlavorChoice
-            };
+            return { cleanName, supportsFlavorChoice };
         }
 
         /* --- Firebase Helpers --- */
@@ -3282,7 +3280,7 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA وشريط التثبيت --- */
+        /* --- PWA وتثبيت فوري بدون رسائل إرشاد للأندرويد --- */
         function isStandaloneMode() {
             return window.matchMedia('(display-mode: standalone)').matches ||
                    window.matchMedia('(display-mode: fullscreen)').matches ||
@@ -3321,37 +3319,89 @@
             e.preventDefault();
             deferredPrompt = e;
             showInstallBarIfNeeded();
+            while (pendingPromptResolvers.length) {
+                const resolve = pendingPromptResolvers.shift();
+                resolve(e);
+            }
         });
 
-        function triggerInstall() {
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        function waitForInstallPrompt(timeoutMs = 1800) {
+            if (deferredPrompt) return Promise.resolve(deferredPrompt);
+            return new Promise(resolve => {
+                const timer = setTimeout(() => {
+                    const idx = pendingPromptResolvers.indexOf(onReady);
+                    if (idx > -1) pendingPromptResolvers.splice(idx, 1);
+                    resolve(null);
+                }, timeoutMs);
 
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        dismissInstallBar();
-                    }
-                    deferredPrompt = null;
-                });
+                const onReady = (promptEvent) => {
+                    clearTimeout(timer);
+                    resolve(promptEvent);
+                };
+                pendingPromptResolvers.push(onReady);
+            });
+        }
+
+        async function triggerInstall() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const btn = document.getElementById('installActionBtn');
+
+            if (isStandaloneMode()) {
+                dismissInstallBar();
                 return;
             }
 
-            const titleEl = document.getElementById('iosPopupTitle');
-            const textEl = document.getElementById('iosPopupText');
             if (isIOS) {
-                titleEl.innerText = 'تثبيت تطبيق باشا مصر للأيفون';
-                textEl.innerHTML = 'اضغط على زر المشاركة السفلي <span style="font-size:1.2rem;">⇧</span> في متصفح Safari، ثم اختر <b>"إضافة إلى الشاشة الرئيسية ➕"</b>.';
-            } else {
-                titleEl.innerText = 'تثبيت تطبيق باشا مصر';
-                textEl.innerHTML = 'افتح قائمة المتصفح العلوية <b>⋮</b> ثم اختر <b>"تثبيت التطبيق"</b> أو <b>"إضافة إلى الشاشة الرئيسية"</b>.';
+                document.getElementById('iosPopup').style.display = 'flex';
+                return;
             }
-            document.getElementById('iosPopup').style.display = 'flex';
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = 'جاري...';
+            }
+
+            const promptEvent = await waitForInstallPrompt(1500);
+
+            if (promptEvent && typeof promptEvent.prompt === 'function') {
+                try {
+                    await promptEvent.prompt();
+                    const choiceResult = await promptEvent.userChoice;
+                    if (choiceResult && choiceResult.outcome === 'accepted') {
+                        dismissInstallBar();
+                        showCreativeToast('جاري تثبيت التطبيق ✓', '📱');
+                    }
+                } catch (err) {
+                    console.warn('Prompt error:', err);
+                } finally {
+                    deferredPrompt = null;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerText = 'تثبيت';
+                    }
+                }
+                return;
+            }
+
+            if (navigator.install && typeof navigator.install === 'function') {
+                try {
+                    await navigator.install();
+                    dismissInstallBar();
+                    return;
+                } catch (err) {}
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = 'تثبيت';
+            }
+            showCreativeToast('المتصفح لم يفعّل نافذة التثبيت بعد', '⏳', true);
         }
 
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
             dismissInstallBar();
+            showCreativeToast('تم تثبيت باشا مصر ✓', '📱');
         });
 
         initApp();
