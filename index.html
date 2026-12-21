@@ -66,7 +66,7 @@
             line-height: 1.5;
             overflow-x: hidden;
             padding-top: var(--top-fixed-height);
-            padding-bottom: 85px;
+            padding-bottom: 98px;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
@@ -219,7 +219,7 @@
             border-radius: 15px;
             font-size: 0.76rem;
             font-weight: 800;
-            z-index: 9600;
+            z-index: 9800;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -272,7 +272,7 @@
             display: none;
             justify-content: center;
             align-items: center;
-            padding: 18px;
+            padding: 18px 18px 98px 18px;
             animation: fadeIn 0.35s ease;
         }
         @keyframes fadeIn {
@@ -1193,7 +1193,7 @@
             transition: all 0.65s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
-        /* --- شريط التثبيت الذكي الثابت في الأسفل (بنفس آلية مطعم تيمبو تماماً) --- */
+        /* --- شريط التثبيت الذكي الثابت في الأسفل --- */
         #install-bar {
             position: fixed;
             bottom: 0;
@@ -1201,14 +1201,15 @@
             width: 100%;
             background: linear-gradient(135deg, var(--accent), var(--accent-dark));
             color: #ffffff;
-            padding: 14px 18px;
+            padding: 12px 16px;
             display: none;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            z-index: 1500;
-            box-shadow: 0 -4px 18px rgba(42, 28, 20, 0.22);
+            z-index: 9500;
+            box-shadow: 0 -6px 22px rgba(42, 28, 20, 0.28);
             border-radius: 20px 20px 0 0;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.25);
             animation: slideUpInstall 0.38s ease forwards;
         }
         @keyframes slideUpInstall {
@@ -1238,19 +1239,37 @@
         }
         .install-text {
             font-weight: 800;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             color: #ffffff;
+            line-height: 1.25;
+        }
+        .install-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
         }
         .install-btn {
             background: var(--warm-gold);
             color: #2a1c14;
             border: none;
-            padding: 8px 18px;
+            padding: 8px 16px;
             border-radius: 12px;
             font-weight: 900;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             cursor: pointer;
             white-space: nowrap;
+        }
+        .install-close-btn {
+            background: rgba(0, 0, 0, 0.22);
+            color: #ffffff;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            font-weight: 900;
+            cursor: pointer;
+            font-size: 0.85rem;
         }
 
         /* نافذة إرشاد الأيفون */
@@ -1260,8 +1279,8 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            z-index: 3000;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 9900;
             display: none;
             justify-content: center;
             align-items: center;
@@ -1273,7 +1292,7 @@
             padding: 25px;
             border-radius: 24px;
             text-align: center;
-            max-width: 320px;
+            max-width: 330px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             border: 1.5px solid var(--card-border);
         }
@@ -1286,7 +1305,7 @@
             font-size: 0.9rem;
             margin-bottom: 15px;
             font-weight: 600;
-            line-height: 1.5;
+            line-height: 1.55;
         }
         .ios-close {
             background: var(--accent);
@@ -1875,7 +1894,7 @@
         </div>
     </div>
 
-    <!-- شريط التثبيت الذكي (بنفس آلية مطعم تيمبو بالظبط) -->
+    <!-- شريط التثبيت الذكي -->
     <div id="install-bar">
         <div class="install-brand-wrap">
             <div class="install-logo-frame">
@@ -1883,14 +1902,17 @@
             </div>
             <span class="install-text">📱 تثبيت ابلكيشن مطعم باشا مصر الآن</span>
         </div>
-        <button type="button" class="install-btn" onclick="triggerInstall()">تثبيت</button>
+        <div class="install-actions">
+            <button type="button" class="install-btn" onclick="triggerInstall()">تثبيت</button>
+            <button type="button" class="install-close-btn" onclick="dismissInstallBar()" title="إخفاء">✕</button>
+        </div>
     </div>
 
-    <!-- منبثقة إرشاد الأيفون -->
+    <!-- منبثقة إرشاد الأيفون / المتصفح -->
     <div id="iosPopup" class="ios-popup" onclick="if(event.target==this) this.style.display='none'">
         <div class="ios-content">
-            <h3>تثبيت تطبيق باشا مصر للأيفون</h3>
-            <p>اضغط على زر المشاركة السفلي <span style="font-size:1.2rem;">⇧</span> في متصفح Safari، ثم اختر <b>"إضافة إلى الشاشة الرئيسية ➕"</b>.</p>
+            <h3 id="iosPopupTitle">تثبيت تطبيق باشا مصر</h3>
+            <p id="iosPopupText">اضغط على زر المشاركة السفلي <span style="font-size:1.2rem;">⇧</span> في متصفح Safari، ثم اختر <b>"إضافة إلى الشاشة الرئيسية ➕"</b>.</p>
             <button type="button" class="ios-close" onclick="document.getElementById('iosPopup').style.display='none'">حسناً</button>
         </div>
     </div>
@@ -2064,6 +2086,7 @@
         let cart = [];
         let currentTotal = 0;
         let deferredPrompt;
+        let installBarDismissed = false;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
         let activeDetailItemId = null;
@@ -2598,6 +2621,7 @@
 
         async function initApp() {
             syncFixedLayoutOffset();
+            initPWA();
 
             const cachedJeddah = loadBranchCacheSync('jeddah');
             const cachedMakkah = loadBranchCacheSync('makkah');
@@ -2611,7 +2635,7 @@
             await new Promise(resolve => startCreativeCounter(resolve));
 
             document.getElementById('splash-screen').classList.add('splash-hidden');
-            initPWA();
+            showInstallBarIfNeeded();
             openBranchSelector();
         }
 
@@ -3258,12 +3282,31 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA بنفس آلية مطعم تيمبو بالظبط --- */
+        /* --- PWA وشريط التثبيت --- */
+        function isStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches ||
+                   window.matchMedia('(display-mode: fullscreen)').matches ||
+                   window.navigator.standalone === true;
+        }
+
+        function showInstallBarIfNeeded() {
+            if (installBarDismissed || isStandaloneMode()) return;
+            const bar = document.getElementById('install-bar');
+            if (bar) bar.style.display = 'flex';
+        }
+
+        function dismissInstallBar() {
+            installBarDismissed = true;
+            const bar = document.getElementById('install-bar');
+            if (bar) bar.style.display = 'none';
+        }
+
         function initPWA() {
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('sw.js').then(reg => {
                     reg.addEventListener('updatefound', () => {
                         const newWorker = reg.installing;
+                        if (!newWorker) return;
                         newWorker.addEventListener('statechange', () => {
                             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
                                 window.location.reload();
@@ -3272,41 +3315,43 @@
                     });
                 }).catch(err => console.log('SW registration failed:', err));
             }
-
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-
-            if (!isStandalone) {
-                if (isIOS) {
-                    document.getElementById('install-bar').style.display = 'flex';
-                }
-            }
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            document.getElementById('install-bar').style.display = 'flex';
+            showInstallBarIfNeeded();
         });
 
         function triggerInstall() {
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            
-            if (isIOS) {
-                document.getElementById('iosPopup').style.display = 'flex';
-            } else if (deferredPrompt) {
+
+            if (deferredPrompt) {
                 deferredPrompt.prompt();
                 deferredPrompt.userChoice.then((choiceResult) => {
                     if (choiceResult.outcome === 'accepted') {
-                        document.getElementById('install-bar').style.display = 'none';
+                        dismissInstallBar();
                     }
                     deferredPrompt = null;
                 });
+                return;
             }
+
+            const titleEl = document.getElementById('iosPopupTitle');
+            const textEl = document.getElementById('iosPopupText');
+            if (isIOS) {
+                titleEl.innerText = 'تثبيت تطبيق باشا مصر للأيفون';
+                textEl.innerHTML = 'اضغط على زر المشاركة السفلي <span style="font-size:1.2rem;">⇧</span> في متصفح Safari، ثم اختر <b>"إضافة إلى الشاشة الرئيسية ➕"</b>.';
+            } else {
+                titleEl.innerText = 'تثبيت تطبيق باشا مصر';
+                textEl.innerHTML = 'افتح قائمة المتصفح العلوية <b>⋮</b> ثم اختر <b>"تثبيت التطبيق"</b> أو <b>"إضافة إلى الشاشة الرئيسية"</b>.';
+            }
+            document.getElementById('iosPopup').style.display = 'flex';
         }
 
         window.addEventListener('appinstalled', () => {
-            document.getElementById('install-bar').style.display = 'none';
+            deferredPrompt = null;
+            dismissInstallBar();
         });
 
         initApp();
