@@ -203,64 +203,7 @@
             pointer-events: none;
         }
 
-        /* --- نوتيفيكيشن صغيرة وبسيطة --- */
-        .creative-toast {
-            position: fixed;
-            top: 12px;
-            right: 12px;
-            left: auto;
-            transform: translateY(-160%);
-            background: rgba(42, 28, 20, 0.96);
-            color: #fcf9f4;
-            border: 1.5px solid var(--warm-gold);
-            padding: 7px 13px;
-            border-radius: 15px;
-            font-size: 0.76rem;
-            font-weight: 800;
-            z-index: 150000;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
-            backdrop-filter: blur(8px);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-            opacity: 0;
-            pointer-events: none;
-            white-space: nowrap;
-            max-width: 72vw;
-        }
-        .creative-toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-        .creative-toast.alert-shake {
-            animation: toastAttentionShake 0.65s ease-in-out 2;
-            background: #3b190c;
-            border-color: #ffca28;
-        }
-        @keyframes toastAttentionShake {
-            0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
-            15% { transform: translateY(2px) translateX(-7px) rotate(-2deg); }
-            30% { transform: translateY(2px) translateX(7px) rotate(2deg); }
-            45% { transform: translateY(2px) translateX(-6px) rotate(-1.5deg); }
-            60% { transform: translateY(2px) translateX(6px) rotate(1.5deg); }
-            75% { transform: translateY(1px) translateX(-3px) rotate(-1deg); }
-            90% { transform: translateY(1px) translateX(3px) rotate(1deg); }
-        }
-        .creative-toast-icon {
-            width: 19px;
-            height: 19px;
-            border-radius: 50%;
-            background: var(--warm-gold);
-            color: #2a1c14;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.72rem;
-            flex-shrink: 0;
-        }
-
-        /* --- شريط التثبيت الكريتيف السريع --- */
+        /* --- شريط التثبيت --- */
         #install-bar {
             position: fixed;
             bottom: 12px;
@@ -273,7 +216,6 @@
             padding: 9px 12px;
             display: none;
             flex-direction: column;
-            gap: 6px;
             z-index: 99999;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
             border-radius: 20px;
@@ -357,16 +299,6 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-        }
-        .install-tip-line {
-            display: none;
-            font-size: 0.75rem;
-            font-weight: 800;
-            color: #ffd573;
-            background: rgba(217, 155, 56, 0.14);
-            border-radius: 11px;
-            padding: 5px 10px;
-            line-height: 1.4;
         }
 
         /* --- شاشة اختيار الفرع الكريتيف (جدة / مكة) --- */
@@ -1703,12 +1635,6 @@
 </head>
 <body>
 
-    <!-- نوتيفيكيشن صغيرة وبسيطة -->
-    <div id="creativeToast" class="creative-toast">
-        <span class="creative-toast-icon">✓</span>
-        <span id="creativeToastText">تمت الإضافة</span>
-    </div>
-
     <!-- شاشة التحميل الترحيبية -->
     <div id="splash-screen">
         <div class="loader-content">
@@ -1724,7 +1650,7 @@
         </div>
     </div>
 
-    <!-- شريط التثبيت الكريتيف السريع -->
+    <!-- شريط التثبيت -->
     <div id="install-bar">
         <div class="install-main-row">
             <div class="install-brand-wrap">
@@ -1738,7 +1664,6 @@
                 <button type="button" class="install-dismiss-btn" onclick="dismissInstallBar()" title="إغلاق">✕</button>
             </div>
         </div>
-        <div id="installTipLine" class="install-tip-line"></div>
     </div>
 
     <!-- نافذة اختيار الفرع (جدة / مكة) -->
@@ -2055,8 +1980,7 @@
         let cart = [];
         let currentTotal = 0;
         let deferredPrompt = null;
-        let installWaitTimer = null;
-        let autoPromptWhenReady = false;
+        let pendingInstallOnReady = false;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
         let activeDetailItemId = null;
@@ -2068,7 +1992,6 @@
         let ordersHistory = [];
         let secretTapCount = 0;
         let secretTapTimer = null;
-        let toastTimer = null;
         let swRefreshing = false;
         let splashFinished = false;
         let installBarDismissed = false;
@@ -2094,26 +2017,6 @@
 
             bar.classList.add('visible-bar');
             bar.style.display = 'flex';
-        }
-
-        function showCreativeToast(message, icon = '✓', shakeAlert = false) {
-            const toast = document.getElementById('creativeToast');
-            const textEl = document.getElementById('creativeToastText');
-            const iconEl = toast.querySelector('.creative-toast-icon');
-            textEl.innerText = message;
-            iconEl.innerText = icon;
-
-            toast.classList.remove('show', 'alert-shake');
-            void toast.offsetWidth;
-            toast.classList.add('show');
-            if (shakeAlert) {
-                toast.classList.add('alert-shake');
-            }
-
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('show', 'alert-shake');
-            }, shakeAlert ? 2400 : 1850);
         }
 
         function normalizeItemKey(str) {
@@ -2238,8 +2141,6 @@
                 switchAdminTab('items');
                 renderAdminItemsList();
                 renderAdminOrdersList();
-            } else {
-                showCreativeToast('كلمة السر غير صحيحة', '🔒');
             }
         }
         function closeAdminPanel() { document.getElementById('adminPanelModal').style.display = 'none'; }
@@ -2379,17 +2280,16 @@
             const newVal = document.getElementById('newPassInput').value.trim();
             const confirmVal = document.getElementById('confirmPassInput').value.trim();
 
-            if (!currentVal || !newVal || !confirmVal) return showCreativeToast('يرجى تعبئة الحقول الثلاثة', '⚠️');
-            if (currentVal !== adminPassword) return showCreativeToast('كلمة السر الحالية غير صحيحة', '🔒');
-            if (newVal.length < 3) return showCreativeToast('كلمة السر قصيرة جداً', '⚠️');
-            if (newVal !== confirmVal) return showCreativeToast('تأكيد كلمة السر غير مطابق', '⚠️');
+            if (!currentVal || !newVal || !confirmVal) return;
+            if (currentVal !== adminPassword) return;
+            if (newVal.length < 3) return;
+            if (newVal !== confirmVal) return;
 
             await fbSet('basha_admin/password', newVal);
             adminPassword = newVal;
             document.getElementById('currentPassInput').value = '';
             document.getElementById('newPassInput').value = '';
             document.getElementById('confirmPassInput').value = '';
-            showCreativeToast('تم تحديث كلمة السر ✓', '✅');
         }
 
         /* --- تخطيط الصفحة --- */
@@ -2981,10 +2881,7 @@
             const item = menuData.find(i => i.id === activeDetailItemId);
             if (!item || !isItemAvailable(item.name)) return;
 
-            if (item.supportsFlavorChoice && !item.selectedFlavor) {
-                showCreativeToast('اختر حار أو عادي أولاً', '🌶️', true);
-                return;
-            }
+            if (item.supportsFlavorChoice && !item.selectedFlavor) return;
 
             const variant = (item.selectedVariantIdx >= 0 && item.variants[item.selectedVariantIdx])
                 ? item.selectedVariantIdx
@@ -2994,7 +2891,6 @@
 
             pushItemToCart(item, variant, itemNote, chosenFlavor, e.clientX, e.clientY);
             closeItemDetail();
-            showCreativeToast(`تمت إضافة "${item.name}" ✓`, '🛒');
         }
 
         /* --- الإضافة للسلة من الكارت مباشرة --- */
@@ -3124,7 +3020,7 @@
         function toggleCart(s) {
             const modal = document.getElementById('cartModal');
             if (s) {
-                if (cart.length === 0) return showCreativeToast("السلة فارغة حالياً 🛒", "🛒");
+                if (cart.length === 0) return;
                 syncDeliveryFeeNoteVisibility();
                 modal.style.display = 'flex';
                 history.pushState({ cartOpen: true }, "");
@@ -3158,21 +3054,15 @@
 
         async function sendToWA() {
             await syncFirebaseAdminState();
-            if (storeClosed) {
-                return showCreativeToast("الفرع متوقف مؤقتاً", "⏸️");
-            }
+            if (storeClosed) return;
 
             const n = document.getElementById('uName').value.trim();
             const p = document.getElementById('uPhone').value.trim();
             const a = document.getElementById('uAddr').value.trim();
             const notes = document.getElementById('uNotes').value.trim();
             
-            if (!n || !p || cart.length === 0) {
-                return showCreativeToast("أدخل الاسم ورقم الجوال أولاً", "👤");
-            }
-            if (selectedOrderType === 'delivery' && !a) {
-                return showCreativeToast("أدخل عنوان التوصيل بالتفصيل", "📍");
-            }
+            if (!n || !p || cart.length === 0) return;
+            if (selectedOrderType === 'delivery' && !a) return;
 
             const branch = BRANCHES[currentBranchKey];
             const typeLabel = getOrderTypeLabel(selectedOrderType);
@@ -3240,24 +3130,22 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA والتثبيت الفوري والتحديثات التلقائية --- */
+        /* --- PWA والتثبيت والتحديثات التلقائية --- */
         function dismissInstallBar() {
+            pendingInstallOnReady = false;
             installBarDismissed = true;
             refreshInstallBarVisibility();
         }
 
-        async function showNativeInstallPrompt() {
+        async function runInstallPrompt() {
             if (!deferredPrompt || isRunningStandalone()) return false;
             const promptEvent = deferredPrompt;
             deferredPrompt = null;
-            autoPromptWhenReady = false;
-            clearTimeout(installWaitTimer);
-
+            pendingInstallOnReady = false;
             promptEvent.prompt();
             const choiceResult = await promptEvent.userChoice;
             if (choiceResult && choiceResult.outcome === 'accepted') {
                 dismissInstallBar();
-                showCreativeToast('جاري تثبيت التطبيق... ✓', '📲');
             }
             return true;
         }
@@ -3308,9 +3196,8 @@
             e.preventDefault();
             deferredPrompt = e;
             refreshInstallBarVisibility();
-
-            if (autoPromptWhenReady) {
-                showNativeInstallPrompt();
+            if (pendingInstallOnReady) {
+                runInstallPrompt();
             }
         });
 
@@ -3319,51 +3206,17 @@
                 dismissInstallBar();
                 return;
             }
-
-            const tipEl = document.getElementById('installTipLine');
-            if (tipEl) {
-                tipEl.style.display = 'none';
-                tipEl.innerText = '';
-            }
-
             if (deferredPrompt) {
-                await showNativeInstallPrompt();
+                await runInstallPrompt();
                 return;
             }
-
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS) {
-                if (tipEl) {
-                    tipEl.style.display = 'block';
-                    tipEl.innerText = 'على iPhone: اضغط مشاركة (⇧) ثم "إضافة إلى الشاشة الرئيسية"';
-                }
-                return;
-            }
-
-            autoPromptWhenReady = true;
-            showCreativeToast('جاري تجهيز التثبيت الفوري...', '📲');
-
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.getRegistration().then(reg => {
-                    if (reg) reg.update().catch(() => {});
-                }).catch(() => {});
-            }
-
-            clearTimeout(installWaitTimer);
-            installWaitTimer = setTimeout(() => {
-                autoPromptWhenReady = false;
-                if (!deferredPrompt && !isRunningStandalone()) {
-                    showCreativeToast('المتصفح لم يفعّل التثبيت التلقائي بعد، جرّب إعادة التحميل', '⚠️');
-                }
-            }, 2500);
+            pendingInstallOnReady = true;
         }
 
         window.addEventListener('appinstalled', () => {
-            clearTimeout(installWaitTimer);
-            autoPromptWhenReady = false;
+            pendingInstallOnReady = false;
             deferredPrompt = null;
             dismissInstallBar();
-            showCreativeToast('تم تثبيت تطبيق باشا مصر ✓', '🎉');
         });
 
         initApp();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'basha-misr-fast-v4';
+const CACHE_NAME = 'basha-misr-fast-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,15 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of CORE_ASSETS) {
+        try {
+          await cache.add(asset);
+        } catch (_) {
+          // تجاهل أي ملف ناقص حتى لا يتعطل التثبيت بالكامل
+        }
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -37,21 +45,27 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // للصفحات والملفات الأساسية: الشبكة أولاً مع تحديث الكاش، وللصور: كاش سريع مع تحديث خلفي من GitHub
   const isImage = /\.(png|jpe?g|webp|gif|svg)$/i.test(url.pathname);
 
   if (isImage) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(event.request);
-        const networkFetch = fetch(event.request).then((res) => {
-          if (res && res.status === 200) {
-            cache.put(event.request, res.clone()).catch(() => {});
-          }
-          return res;
-        }).catch(() => null);
+        const networkFetch = fetch(event.request)
+          .then((res) => {
+            if (res && res.ok) {
+              cache.put(event.request, res.clone()).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => null);
 
-        return cached || networkFetch || caches.match('./images/default.jpg');
+        if (cached) return cached;
+        const netRes = await networkFetch;
+        if (netRes && netRes.ok) return netRes;
+
+        const fallback = await cache.match('./images/default.jpg');
+        return fallback || new Response('', { status: 404, statusText: 'Not Found' });
       })
     );
     return;
@@ -60,12 +74,15 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        if (networkResponse && networkResponse.ok) {
           const cloned = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned)).catch(() => {});
         }
         return networkResponse;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || caches.match('./index.html');
+      })
   );
 });
