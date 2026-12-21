@@ -1,57 +1,84 @@
-const CACHE_NAME = 'basha-misr-restaurant-v2';
-const ASSETS_TO_CACHE = [
-  'index.html',
-  'manifest.json',
-  'images/logoso.png'
+const STATIC_CACHE = 'basha-misr-static-v8';
+const IMAGE_CACHE = 'basha-misr-images-permanent-v1';
+
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './images/logoso.png',
+  './images/default.jpg'
 ];
 
-// تثبيت الـ Service Worker وحفظ الملفات الأساسية
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    }).then(() => self.skipWaiting())
+    caches.open(STATIC_CACHE)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
-// تنظيف الكاش القديم عند تحديث الملف
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME && !cache.startsWith('basha-misr-images-')) {
-            return caches.delete(cache);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key !== STATIC_CACHE && key !== IMAGE_CACHE)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-// إدارة الطلبات (الإنترنت أولاً لضمان التحديث التلقائي الفوري للزبون)
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
-  // عدم عمل كاش لطلبات Google Sheets CSV و Firebase لضمان التحديث الفوري
-  if (
-    event.request.url.includes('docs.google.com') ||
-    event.request.url.includes('firebaseio.com')
-  ) {
-    return event.respondWith(fetch(event.request));
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+
+  // 1) الصور: Cache First دائم للسرعة القصوى
+  if (req.destination === 'image' || url.pathname.includes('/images/')) {
+    event.respondWith(
+      caches.open(IMAGE_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const fresh = await fetch(req);
+          if (fresh && fresh.ok) {
+            cache.put(req, fresh.clone());
+          }
+          return fresh;
+        } catch (err) {
+          return (await cache.match('./images/default.jpg')) || Response.error();
+        }
+      })
+    );
+    return;
   }
 
+  // 2) بيانات الشيت وFirebase: Network First مع fallback للكاش
+  if (url.hostname.includes('docs.google.com') || url.hostname.includes('firebaseio.com')) {
+    event.respondWith(
+      fetch(req).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 3) ملفات التطبيق الأساسية: Network First مع fallback للكاش
   event.respondWith(
-    fetch(event.request)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && event.request.method === 'GET') {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
+    fetch(req)
+      .then((fresh) => {
+        if (fresh && fresh.ok && url.origin === self.location.origin) {
+          const copy = fresh.clone();
+          caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
         }
-        return networkResponse;
+        return fresh;
       })
-      .catch(() => {
-        return caches.match(event.request);
-      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
   );
 });

@@ -1,18 +1,21 @@
 {
   "name": "مطعم باشا مصر",
   "short_name": "باشا مصر",
-  "description": "المنيو الرسمي لمطعم باشا مصر - من ريحة الحبايب",
-  "start_url": "index.html",
+  "description": "من ريحة الحبايب - منيو وطلبات مطعم باشا مصر (جدة ومكة)",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#140f0c",
+  "orientation": "portrait",
+  "background_color": "#f3ece1",
   "theme_color": "#b87424",
-  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
   "icons": [
     {
       "src": "images/logoso.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "images/logoso.png",
