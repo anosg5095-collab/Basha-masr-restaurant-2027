@@ -2055,6 +2055,8 @@
         let cart = [];
         let currentTotal = 0;
         let deferredPrompt = null;
+        let installWaitTimer = null;
+        let autoPromptWhenReady = false;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
         let activeDetailItemId = null;
@@ -3238,10 +3240,26 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA والتثبيت السريع والتحديثات التلقائية من GitHub --- */
+        /* --- PWA والتثبيت الفوري والتحديثات التلقائية --- */
         function dismissInstallBar() {
             installBarDismissed = true;
             refreshInstallBarVisibility();
+        }
+
+        async function showNativeInstallPrompt() {
+            if (!deferredPrompt || isRunningStandalone()) return false;
+            const promptEvent = deferredPrompt;
+            deferredPrompt = null;
+            autoPromptWhenReady = false;
+            clearTimeout(installWaitTimer);
+
+            promptEvent.prompt();
+            const choiceResult = await promptEvent.userChoice;
+            if (choiceResult && choiceResult.outcome === 'accepted') {
+                dismissInstallBar();
+                showCreativeToast('جاري تثبيت التطبيق... ✓', '📲');
+            }
+            return true;
         }
 
         function initPWA() {
@@ -3290,6 +3308,10 @@
             e.preventDefault();
             deferredPrompt = e;
             refreshInstallBarVisibility();
+
+            if (autoPromptWhenReady) {
+                showNativeInstallPrompt();
+            }
         });
 
         async function triggerInstall() {
@@ -3298,27 +3320,47 @@
                 return;
             }
 
+            const tipEl = document.getElementById('installTipLine');
+            if (tipEl) {
+                tipEl.style.display = 'none';
+                tipEl.innerText = '';
+            }
+
             if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const choiceResult = await deferredPrompt.userChoice;
-                if (choiceResult && choiceResult.outcome === 'accepted') {
-                    dismissInstallBar();
-                }
-                deferredPrompt = null;
+                await showNativeInstallPrompt();
                 return;
             }
 
-            const tipEl = document.getElementById('installTipLine');
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (tipEl) {
-                tipEl.style.display = 'block';
-                tipEl.innerText = isIOS
-                    ? 'اضغط مشاركة (⇧) بالأسفل ثم اختر "إضافة إلى الشاشة الرئيسية"'
-                    : 'افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة للشاشة الرئيسية"';
+            if (isIOS) {
+                if (tipEl) {
+                    tipEl.style.display = 'block';
+                    tipEl.innerText = 'على iPhone: اضغط مشاركة (⇧) ثم "إضافة إلى الشاشة الرئيسية"';
+                }
+                return;
             }
+
+            autoPromptWhenReady = true;
+            showCreativeToast('جاري تجهيز التثبيت الفوري...', '📲');
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistration().then(reg => {
+                    if (reg) reg.update().catch(() => {});
+                }).catch(() => {});
+            }
+
+            clearTimeout(installWaitTimer);
+            installWaitTimer = setTimeout(() => {
+                autoPromptWhenReady = false;
+                if (!deferredPrompt && !isRunningStandalone()) {
+                    showCreativeToast('المتصفح لم يفعّل التثبيت التلقائي بعد، جرّب إعادة التحميل', '⚠️');
+                }
+            }, 2500);
         }
 
         window.addEventListener('appinstalled', () => {
+            clearTimeout(installWaitTimer);
+            autoPromptWhenReady = false;
             deferredPrompt = null;
             dismissInstallBar();
             showCreativeToast('تم تثبيت تطبيق باشا مصر ✓', '🎉');
