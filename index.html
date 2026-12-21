@@ -2086,7 +2086,6 @@
         let cart = [];
         let currentTotal = 0;
         let deferredPrompt = null;
-        let pendingPromptResolvers = [];
         let installBarDismissed = false;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
@@ -3280,7 +3279,7 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA وتثبيت فوري بدون رسائل إرشاد للأندرويد --- */
+        /* --- PWA وتثبيت فوري يفتح واجهة المتصفح الرسمية --- */
         function isStandaloneMode() {
             return window.matchMedia('(display-mode: standalone)').matches ||
                    window.matchMedia('(display-mode: fullscreen)').matches ||
@@ -3319,32 +3318,10 @@
             e.preventDefault();
             deferredPrompt = e;
             showInstallBarIfNeeded();
-            while (pendingPromptResolvers.length) {
-                const resolve = pendingPromptResolvers.shift();
-                resolve(e);
-            }
         });
-
-        function waitForInstallPrompt(timeoutMs = 1800) {
-            if (deferredPrompt) return Promise.resolve(deferredPrompt);
-            return new Promise(resolve => {
-                const timer = setTimeout(() => {
-                    const idx = pendingPromptResolvers.indexOf(onReady);
-                    if (idx > -1) pendingPromptResolvers.splice(idx, 1);
-                    resolve(null);
-                }, timeoutMs);
-
-                const onReady = (promptEvent) => {
-                    clearTimeout(timer);
-                    resolve(promptEvent);
-                };
-                pendingPromptResolvers.push(onReady);
-            });
-        }
 
         async function triggerInstall() {
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            const btn = document.getElementById('installActionBtn');
 
             if (isStandaloneMode()) {
                 dismissInstallBar();
@@ -3356,29 +3333,18 @@
                 return;
             }
 
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = 'جاري...';
-            }
-
-            const promptEvent = await waitForInstallPrompt(1500);
-
-            if (promptEvent && typeof promptEvent.prompt === 'function') {
+            if (deferredPrompt && typeof deferredPrompt.prompt === 'function') {
+                const promptToShow = deferredPrompt;
                 try {
-                    await promptEvent.prompt();
-                    const choiceResult = await promptEvent.userChoice;
+                    await promptToShow.prompt();
+                    const choiceResult = await promptToShow.userChoice;
                     if (choiceResult && choiceResult.outcome === 'accepted') {
+                        deferredPrompt = null;
                         dismissInstallBar();
                         showCreativeToast('جاري تثبيت التطبيق ✓', '📱');
                     }
                 } catch (err) {
                     console.warn('Prompt error:', err);
-                } finally {
-                    deferredPrompt = null;
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.innerText = 'تثبيت';
-                    }
                 }
                 return;
             }
@@ -3390,12 +3356,6 @@
                     return;
                 } catch (err) {}
             }
-
-            if (btn) {
-                btn.disabled = false;
-                btn.innerText = 'تثبيت';
-            }
-            showCreativeToast('المتصفح لم يفعّل نافذة التثبيت بعد', '⏳', true);
         }
 
         window.addEventListener('appinstalled', () => {
