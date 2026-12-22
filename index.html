@@ -204,7 +204,7 @@
             pointer-events: none;
         }
 
-        /* --- نوتيفيكيشن صغيرة وبسيطة --- */
+        /* --- نوتيفيكيشن صغيرة وبسيطة مع اهتزاز واضح بعيداً عن اللوجو --- */
         .creative-toast {
             position: fixed;
             top: 12px;
@@ -982,24 +982,24 @@
             font-size: 15px; transition: all 0.65s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
-        /* --- أيقونة/شريط التثبيت الجديد: ثبت الابلكيشن الان --- */
+        /* --- شريط التثبيت الفوري الكريتيف (ثبّت الأبلكيشن الآن) --- */
         #install-bar {
             position: fixed;
-            bottom: 14px;
-            left: 14px;
-            right: 14px;
-            max-width: 440px;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            max-width: 560px;
             margin: 0 auto;
-            background: linear-gradient(135deg, #24160f 0%, #3d2518 65%, #52301b 100%);
+            background: linear-gradient(135deg, #24160f 0%, #3d2518 60%, #52301b 100%);
             color: #fcf9f4;
-            padding: 8px 12px;
+            padding: 9px 11px;
             display: none;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
             z-index: 1600;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 0 1.5px rgba(217, 155, 56, 0.6);
-            border-radius: 999px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 0 1.5px rgba(217, 155, 56, 0.55);
+            border-radius: 22px;
             backdrop-filter: blur(12px);
             animation: installFloatIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -1007,62 +1007,102 @@
             from { transform: translateY(120%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
-        .install-pill-btn {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: #fcf9f4;
+        .install-brand-wrap {
             display: flex;
             align-items: center;
             gap: 10px;
-            cursor: pointer;
-            text-align: right;
-            padding: 2px 4px;
+            min-width: 0;
         }
-        .install-icon-badge {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #f0b446 0%, var(--accent) 100%);
-            color: #1f140d;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.05rem;
-            font-weight: 900;
+        .install-logo-frame {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: #ffffff;
+            padding: 3px;
+            border: 1.5px solid var(--warm-gold);
+            box-shadow: 0 4px 14px rgba(217, 155, 56, 0.38);
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(217, 155, 56, 0.4);
+        }
+        .install-logo-frame::after {
+            content: "";
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 2px solid #24160f;
+        }
+        .install-logo-frame img {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            object-fit: contain;
+            display: block;
+        }
+        .install-text-col {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
         }
         .install-text {
             font-weight: 900;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             color: #fcf9f4;
             line-height: 1.2;
-        }
-        .install-cta-tag {
-            background: linear-gradient(135deg, #f0b446 0%, var(--accent) 100%);
-            color: #1f140d;
-            padding: 6px 13px;
-            border-radius: 999px;
-            font-weight: 900;
-            font-size: 0.78rem;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .install-sub {
+            font-size: 0.69rem;
+            font-weight: 700;
+            color: var(--warm-gold);
+            line-height: 1.25;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .install-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             flex-shrink: 0;
         }
+        .install-btn {
+            background: linear-gradient(135deg, #f0b446 0%, var(--accent) 100%);
+            color: #1f140d;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 13px;
+            font-weight: 900;
+            font-size: 0.81rem;
+            cursor: pointer;
+            box-shadow: 0 5px 16px rgba(217, 155, 56, 0.45);
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.15s ease;
+        }
+        .install-btn:active { transform: scale(0.95); }
+        .install-btn.installing { opacity: 0.8; pointer-events: none; }
         .install-dismiss-btn {
             background: rgba(252, 249, 244, 0.12);
             color: #fcf9f4;
             border: 1px solid rgba(252, 249, 244, 0.2);
             width: 28px;
             height: 28px;
-            border-radius: 50%;
+            border-radius: 9px;
             font-size: 0.78rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
         }
 
         .ios-popup {
@@ -1340,9 +1380,9 @@
 
                 <div class="detail-notes-box">
                     <div class="detail-section-label">
-                        <span>📝 اكتب ملاحظاتك علي الطلب</span>
+                        <span>📝 اكتب ملاحظاتك على الطلب</span>
                     </div>
-                    <textarea id="detailItemNotes" class="detail-notes-input" placeholder="اكتب ملاحظاتك علي الطلب"></textarea>
+                    <textarea id="detailItemNotes" class="detail-notes-input" placeholder="اكتب ملاحظاتك على الطلب"></textarea>
                 </div>
             </div>
 
@@ -1355,14 +1395,21 @@
         </div>
     </div>
 
-    <!-- أيقونة/شريط التثبيت الجديد: ثبت الابلكيشن الان -->
+    <!-- شريط التثبيت الفوري الكريتيف -->
     <div id="install-bar">
-        <button type="button" class="install-pill-btn" id="installActionBtn" onclick="triggerInstall()">
-            <span class="install-icon-badge">📲</span>
-            <span class="install-text" id="installBarTitle">ثبت الابلكيشن الان</span>
-            <span class="install-cta-tag">تثبيت</span>
-        </button>
-        <button type="button" class="install-dismiss-btn" onclick="dismissInstallBar()" title="إغلاق">✕</button>
+        <div class="install-brand-wrap">
+            <div class="install-logo-frame">
+                <img src="images/logoso.png" onerror="this.src='images/default.jpg'" alt="باشا مصر">
+            </div>
+            <div class="install-text-col">
+                <span class="install-text" id="installBarTitle">ثبّت الأبلكيشن الآن</span>
+                <span class="install-sub" id="installBarSub">تثبيت فوري • وصول أسرع ✨</span>
+            </div>
+        </div>
+        <div class="install-actions">
+            <button type="button" class="install-btn" id="installActionBtn" onclick="triggerInstall()">⬇ ثبّت الأبلكيشن الآن</button>
+            <button type="button" class="install-dismiss-btn" onclick="dismissInstallBar()" title="إغلاق">✕</button>
+        </div>
     </div>
 
     <div id="iosPopup" class="ios-popup" onclick="if(event.target==this) this.style.display='none'">
@@ -1446,7 +1493,7 @@
                 <input type="text" id="uName" placeholder="الاسم بالكامل">
                 <input type="tel" id="uPhone" placeholder="رقم الجوال">
                 <input type="text" id="uAddr" placeholder="العنوان بالتفصيل (الحي - الشارع - رقم المبنى)">
-                <input type="text" id="uNotes" placeholder="اكتب ملاحظاتك علي الطلب">
+                <input type="text" id="uNotes" placeholder="اكتب ملاحظاتك على الطلب">
             </div>
 
             <button type="button" class="submit-btn" onclick="sendToWA()">تأكيد الطلب</button>
@@ -1543,7 +1590,6 @@
         let cart = [];
         let currentTotal = 0;
         let deferredPrompt = window.__deferredInstallPrompt || null;
-        let installPromptWaiters = [];
         let isInstallingNow = false;
         let selectedOrderType = 'delivery';
         let activeCategory = '';
@@ -1631,18 +1677,14 @@
             }
         }
 
-        function parseFlavorAndCleanName(rawName, rawDesc, rawCat, isFirstTwoFoulSandwiches = false) {
-            const nameAndDesc = `${rawName || ''} ${rawDesc || ''}`;
+        function parseFlavorAndCleanName(rawName, rawDesc, rawCat, indexInFoulSandwiches = -1) {
             const combined = `${rawName || ''} ${rawDesc || ''} ${rawCat || ''}`;
-
-            const hasOilWord = /زيت/i.test(nameAndDesc);
+            const hasOilWord = /زيت/i.test(combined);
+            const isFirstTwoFoulSandwiches = indexInFoulSandwiches >= 0 && indexInFoulSandwiches < 2;
             const isHawawshi = /حواوشي/i.test(combined);
-            const hasExplicitFlavorWord = /(حار|سبايسي|عادي|spicy|hot|normal|regular)/i.test(combined);
+            const hasFlavorKeyword = /(حار|سبايسي|عادي|spicy|hot|normal|regular)/i.test(combined);
 
-            const supportsFlavorChoice =
-                !isFirstTwoFoulSandwiches &&
-                !hasOilWord &&
-                (isHawawshi || hasExplicitFlavorWord);
+            const supportsFlavorChoice = !hasOilWord && !isFirstTwoFoulSandwiches && (isHawawshi || hasFlavorKeyword);
 
             let cleanName = String(rawName || '')
                 .replace(/[\(\[\-\|،/]*\s*(حار|سبايسي|عادي)\s*[\)\]\-\|،/]*$/gi, ' ')
@@ -1976,7 +2018,7 @@
                 { index: 8, label: 'نفر' }
             ];
 
-            const foulSandwichCountByCat = {};
+            let foulSandwichCounter = 0;
 
             return parsedRows.map((col, idx) => {
                 const category = (col[0] || 'المنيو').trim();
@@ -1985,14 +2027,7 @@
                 const singlePrice = extractPrice(col[3]);
 
                 const isFoulSandwichCategory = /سندوتش.*فول|فول.*سندوتش/i.test(category);
-                let isFirstTwoFoulSandwiches = false;
-                if (isFoulSandwichCategory && rawName) {
-                    const catKey = normalizeItemKey(category);
-                    foulSandwichCountByCat[catKey] = (foulSandwichCountByCat[catKey] || 0) + 1;
-                    if (foulSandwichCountByCat[catKey] <= 2) {
-                        isFirstTwoFoulSandwiches = true;
-                    }
-                }
+                const foulIdx = isFoulSandwichCategory ? foulSandwichCounter++ : -1;
 
                 const variants = [];
                 if (singlePrice > 0) {
@@ -2007,7 +2042,7 @@
                 }
 
                 const hasSizes = variants.length > 1 || (variants.length === 1 && variants[0].label !== '');
-                const flavorInfo = parseFlavorAndCleanName(rawName, desc, category, isFirstTwoFoulSandwiches);
+                const flavorInfo = parseFlavorAndCleanName(rawName, desc, category, foulIdx);
 
                 return {
                     id: idx,
@@ -2335,7 +2370,7 @@
         function openFlavorPicker(item, variant, btn, x, y) {
             pendingFlavorOrder = { item, variant, btn, x, y };
             document.getElementById('flavorPickerTitle').innerText = item.name;
-            document.getElementById('flavorPickerSub').innerText = 'اختر حار أو عادي للإضافة للسلة فوراً';
+            document.getElementById('flavorPickerSub').innerText = 'تفضله حار ولا عادي؟';
             document.getElementById('flavorPickerModal').style.display = 'flex';
         }
 
@@ -2747,43 +2782,16 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        /* --- PWA تثبيت فوري: ثبت الابلكيشن الان --- */
+        /* --- PWA تثبيت فوري بدون رسائل خطأ --- */
         function dismissInstallBar() {
             document.getElementById('install-bar').style.display = 'none';
-        }
-
-        function resolveInstallWaiters(promptEvent) {
-            while (installPromptWaiters.length) {
-                const resolve = installPromptWaiters.shift();
-                resolve(promptEvent);
-            }
-        }
-
-        function waitForInstallPrompt(timeoutMs = 2500) {
-            if (deferredPrompt) return Promise.resolve(deferredPrompt);
-            if (window.__deferredInstallPrompt) {
-                deferredPrompt = window.__deferredInstallPrompt;
-                return Promise.resolve(deferredPrompt);
-            }
-            return new Promise((resolve) => {
-                const timer = setTimeout(() => {
-                    const idx = installPromptWaiters.indexOf(wrapped);
-                    if (idx > -1) installPromptWaiters.splice(idx, 1);
-                    resolve(null);
-                }, timeoutMs);
-
-                function wrapped(evt) {
-                    clearTimeout(timer);
-                    resolve(evt);
-                }
-                installPromptWaiters.push(wrapped);
-            });
         }
 
         function refreshInstallBarUI() {
             const bar = document.getElementById('install-bar');
             const titleEl = document.getElementById('installBarTitle');
-            const ctaEl = bar.querySelector('.install-cta-tag');
+            const subEl = document.getElementById('installBarSub');
+            const btnEl = document.getElementById('installActionBtn');
 
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
@@ -2794,8 +2802,20 @@
                 return;
             }
 
-            titleEl.innerText = 'ثبت الابلكيشن الان';
-            ctaEl.innerText = isIOS ? 'إضافة' : 'تثبيت';
+            const promptEvent = deferredPrompt || window.__deferredInstallPrompt;
+            if (promptEvent) {
+                titleEl.innerText = 'ثبّت الأبلكيشن الآن';
+                subEl.innerText = 'تثبيت فوري بضغطة واحدة ✨';
+                btnEl.innerText = '⬇ ثبّت الأبلكيشن الآن';
+            } else if (isIOS) {
+                titleEl.innerText = 'ثبّت الأبلكيشن الآن';
+                subEl.innerText = 'إضافة سريعة لشاشة الأيفون';
+                btnEl.innerText = '📲 ثبّت الأبلكيشن الآن';
+            } else {
+                titleEl.innerText = 'ثبّت الأبلكيشن الآن';
+                subEl.innerText = 'من قائمة المتصفح ← تثبيت التطبيق';
+                btnEl.innerText = '⬇ ثبّت الأبلكيشن الآن';
+            }
             bar.style.display = 'flex';
         }
 
@@ -2826,44 +2846,36 @@
             deferredPrompt = e;
             window.__deferredInstallPrompt = e;
             refreshInstallBarUI();
-            resolveInstallWaiters(e);
         });
 
         async function triggerInstall() {
             if (isInstallingNow) return;
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            const bar = document.getElementById('install-bar');
-            const ctaEl = bar.querySelector('.install-cta-tag');
+            const btnEl = document.getElementById('installActionBtn');
 
             if (isIOS) {
                 document.getElementById('iosPopup').style.display = 'flex';
                 return;
             }
 
+            const promptEvent = deferredPrompt || window.__deferredInstallPrompt;
+            if (!promptEvent || typeof promptEvent.prompt !== 'function') {
+                showCreativeToast('من ⋮ في المتصفح ← تثبيت التطبيق', '📲');
+                return;
+            }
+
             isInstallingNow = true;
-            const prevCta = ctaEl.innerText;
-            ctaEl.innerText = '⏳...';
+            btnEl.classList.add('installing');
 
             try {
-                let promptEvent = deferredPrompt || window.__deferredInstallPrompt;
-                if (!promptEvent) {
-                    promptEvent = await waitForInstallPrompt(2200);
-                }
-
-                if (!promptEvent || typeof promptEvent.prompt !== 'function') {
-                    showCreativeToast('جاري تجهيز التثبيت، حاول مرة أخرى', '⏳');
-                    return;
-                }
-
                 await promptEvent.prompt();
                 const choiceResult = await promptEvent.userChoice;
-
                 deferredPrompt = null;
                 window.__deferredInstallPrompt = null;
 
                 if (choiceResult && choiceResult.outcome === 'accepted') {
                     try { localStorage.setItem(INSTALL_STATE_KEY, '1'); } catch (e) {}
-                    bar.style.display = 'none';
+                    document.getElementById('install-bar').style.display = 'none';
                     showCreativeToast('تم تثبيت التطبيق بنجاح ✓', '🎉');
                 } else {
                     refreshInstallBarUI();
@@ -2872,9 +2884,10 @@
                 deferredPrompt = null;
                 window.__deferredInstallPrompt = null;
                 refreshInstallBarUI();
+                showCreativeToast('من ⋮ في المتصفح ← تثبيت التطبيق', '📲');
             } finally {
                 isInstallingNow = false;
-                if (ctaEl.innerText === '⏳...') ctaEl.innerText = prevCta || 'تثبيت';
+                btnEl.classList.remove('installing');
             }
         }
 
