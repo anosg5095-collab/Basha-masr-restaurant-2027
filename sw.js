@@ -1,4 +1,4 @@
-const CACHE_NAME = 'basha-misr-fast-v8';
+const CACHE_NAME = 'basha-misr-fast-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
